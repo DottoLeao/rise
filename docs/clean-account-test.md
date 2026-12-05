@@ -9,29 +9,38 @@ The test uses a small test version of the plugin. It does not build the real app
 - A Claude account on a paid plan, with no Rise plugin, no Rise pages and no scheduled tasks from earlier tries. A brand-new account is best.
 - The Claude app installed on a phone and signed in to the same account.
 - A Google account with a few calendar events today and some email, connected to nothing yet in that Claude account.
+- The Rise repository must be public, so Claude can read `START.md` without signing in.
 - About 30 minutes, plus a wait of up to one hour for the scheduled task in T6.
 
 Write each result in the table at the end: **Works**, **Fails** (with what you saw) or **Not possible** (the option did not exist). A screenshot helps for every Fails.
 
 ## The tests
 
-### T1. Install from the repository (I1)
+### T1. Start from the phone with a prompt (I1, I2)
+
+This is the main path: it needs nothing but the Claude app on the phone.
+
+1. In the Claude app on the phone, start a new chat.
+2. Paste this prompt and send it:
+
+   ```
+   Set up Rise for me. Read https://raw.githubusercontent.com/DottoLeao/rise/main/START.md and follow its instructions in this chat.
+   ```
+
+3. Claude should read the file, say in two lines that this is a test run with eight short tests, and wait for you to say "go".
+
+Record: could Claude read the file? Did it answer in your language? Did it wait for "go" before doing anything?
+
+### T2. Install as a plugin on the web (I1, optional)
+
+A second path, for people on a computer. Skip it if you only have the phone.
 
 1. On the web, open Claude and go to **Customize**, then **Plugins**.
-2. Choose **Add**, then **Add marketplace**, and paste `DottoLeao/rise`. While the repository is private, the dialog asks you to connect GitHub and give the Claude GitHub App access to it: allow access to this one repository only.
-3. Install **Rise**.
-4. Check that Rise appears in your plugin list.
-5. Repeat steps 1 to 4 in the desktop app, and look for the same option in the phone app.
+2. Choose **Add**, then **Add marketplace**, and paste `DottoLeao/rise`.
+3. Install **Rise**, start a new chat, type `/` and pick **rise** (the full command is `/rise:rise`).
+4. Back in the phone app, start a new chat, type `/` and check whether Rise is offered there too.
 
-Record: did it work on the web, in the desktop app, and does the option exist on the phone? Note the real menu names you saw, so the install site can use them.
-
-### T2. Start with one command (I2, I3)
-
-1. Start a new chat and type `/`, then pick **rise** from the menu. Plugin skills are named after the plugin, so the full command is `/rise:rise`.
-2. The test version answers with a short plan and asks you to say "go".
-3. In another new chat, type just `/rise` and see whether it is offered.
-
-Record: what did you have to type to start it? Did plain `/rise` work?
+Record: did the install work on the web? Did Rise show up in the phone's `/` menu? Already known: the phone app has no Plugins page, only "Add custom connector", which is not used here.
 
 ### T3. Connect tools (I4)
 
@@ -91,8 +100,8 @@ Record: was anything left behind?
 
 | Test | Web | Desktop app | Phone | Notes |
 |---|---|---|---|---|
-| T1. Install | | | | |
-| T2. Command that starts it | | | | |
+| T1. Prompt on the phone | | | | |
+| T2. Plugin on the web | | | | |
 | T3. Calendar | | | | |
 | T3. Gmail | | | | |
 | T3. Notion | | | | |

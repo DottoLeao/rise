@@ -15,17 +15,19 @@ What the first version of Rise has to do. Each story has a code, the person's se
 
 From the repository address to a working app, with no terminal and no outside help.
 
-### I1. Add the repository
+### I1. Start from my phone
 
-As someone who already pays for Claude, I want to install by pasting the repository address on the Plugins page, so I do not need a terminal.
+As someone who already pays for Claude, I want to start Rise by pasting a prompt into the Claude app on my phone, so I need no computer, no plugin page and no terminal.
 
 Done when:
 
-- The site shows the address and the three steps, with a picture of each screen.
-- After installing, the plugin appears in the person's plugin list.
-- The path works on the web and in the desktop app.
+- The site shows the prompt with a Copy button and says where to paste it.
+- Claude reads the setup instructions from the repository and starts the onboarding in the same chat.
+- It works in the phone app, on the web and in the desktop app.
+- On the web and desktop, installing the plugin from the repository stays available as a second path.
+- The phone app has no Plugins page, so the plugin path is never the only way in.
 
-> Needs testing: Install on a clean account, and check whether this path exists on the phone. Also test the alternative path: the person pastes a prompt, and their Claude reads the repository and runs the onboarding without installing a plugin.
+> Needs testing: On a clean account, from the phone app: Claude reading START.md from the repository and running the whole onboarding in the chat.
 
 ### I2. Start the onboarding
 
