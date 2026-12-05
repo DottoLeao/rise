@@ -137,6 +137,7 @@ Done when:
 - Tasks can also be added by asking in the chat with the AI, the same one where everything was created, and they appear on the screen.
 - A task can have a time and a reminder, for example: "meeting at 3 pm, remind me half an hour before". The screen shows both under the task.
 - The reminder becomes a Google Calendar event with an alert, and the calendar notification on the phone is what rings. The screen itself cannot ring an alarm.
+- Answers the AI writes on the screen are shown formatted (headings, bold, lists), never as raw Markdown symbols such as `#` or `**`.
 
 > Needs testing: The chat writing to the data the screen reads, and the AI creating a Calendar event with a reminder from the phone.
 
@@ -275,6 +276,7 @@ Done when:
 - Each button expands to show exactly what will be done: the reply text, the task, or the answer to the invite.
 - The person can edit that content before confirming.
 - Nothing goes to another person without the confirming tap. Afterwards the screen shows what was done and keeps the log.
+- Text the AI writes on the screen, such as a reply draft, is shown formatted, never as raw Markdown symbols such as `#` or `**`.
 
 > Needs testing: The page sending an email through Gmail and answering a Calendar invite on the phone.
 

@@ -98,6 +98,8 @@ Record: was anything left behind?
 
 ## Results
 
+Recorded runs are in [test-results.md](test-results.md).
+
 | Test | Web | Desktop app | Phone | Notes |
 |---|---|---|---|---|
 | T1. Prompt on the phone | | | | |
