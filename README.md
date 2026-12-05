@@ -39,3 +39,7 @@ node tools/screentest.js <folder with .dc.html files>
 ```
 
 Run it before every release.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
