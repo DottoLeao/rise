@@ -208,6 +208,8 @@ Done when:
 - It runs at the chosen time, with the computer off.
 - It brings today's events and the emails that need a reply.
 - It runs once a day.
+- If the scheduled task cannot run, or cannot read Calendar and Gmail, the briefing is prepared when the person opens the day screen: the screen reads Calendar and Gmail itself and keeps that briefing for the rest of the day, so it is not read again on every visit.
+- The screen says which way the briefing was prepared, so a failing scheduled task does not go unnoticed.
 
 > Needs testing: The cloud scheduled task reading Gmail and Calendar.
 
@@ -241,6 +243,7 @@ Done when:
 
 - The latest briefing appears on the day screen, with date and time. By default it is at the top, and the person can change the order (D1).
 - Yesterday's briefing never appears as if it were today's.
+- If no briefing for today exists when the screen opens, the screen prepares one then (fallback in B1) and shows a short "preparing" state while it reads.
 
 > Needs testing: The scheduled task writing to the data the screen reads.
 
@@ -253,6 +256,7 @@ Done when:
 - The notification comes through the Claude app.
 - It says how many replies are waiting for confirmation and links to the day screen.
 - Without a notification, the briefing is still on the day screen.
+- With the fallback in B1 there is no notification: the briefing only exists once the person opens the screen.
 
 > Needs testing: Whether Claude notifies on the phone when a scheduled task finishes.
 
