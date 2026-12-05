@@ -1,0 +1,12 @@
+{
+  "name": "rise",
+  "description": "Rise: a personal organization app that runs inside your own Claude.",
+  "owner": { "name": "Rise" },
+  "plugins": [
+    {
+      "name": "rise",
+      "source": "./plugins/rise",
+      "description": "Test version: checks on your account that each piece Rise needs works."
+    }
+  ]
+}
