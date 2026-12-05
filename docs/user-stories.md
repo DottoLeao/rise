@@ -9,7 +9,7 @@ What the first version of Rise has to do. Each story has a code, the person's se
 - Anything that reaches another person or deletes something only happens after confirmation.
 - Data stays in the person's account. Nothing goes through us.
 - Voice comes in through the keyboard microphone, in the keyboard's language.
-- The app comes out in whatever language the person writes in during the onboarding. English and Portuguese are reviewed by people; other languages are translated by the AI at install time, from a single table with every text. The layout handles text up to 40% longer and mirrors for right-to-left languages. The repository, docs and tickets are in English.
+- The app comes out in the language the person picks in the first question of the onboarding. English and Portuguese are reviewed by people; other languages are translated by the AI at install time, from a single table with every text. The layout handles text up to 40% longer and mirrors for right-to-left languages. The repository, docs and tickets are in English.
 
 ## Guided install
 
@@ -38,7 +38,7 @@ Done when:
 - One command, /rise, starts everything.
 - The first message says in two lines what will happen and how many steps there are.
 - Nothing is created or connected before the person says they want to go on.
-- The first question is the language. The person answers by writing the way they speak, in any language, or by tapping a shortcut. The screen shows a preview of the app in that language right away. The onboarding, the app and the briefing all come out in the chosen language, and it can be changed later by asking in the chat.
+- The first question is the language, asked in English: a short numbered list of languages, plus "or just type your language". The person answers with a number or by typing any language. The screen shows a preview of the app in that language right away. The onboarding, the app and the briefing all come out in the chosen language, and it can be changed later by asking in the chat.
 - Right-to-left languages, such as Arabic, mirror the whole layout.
 
 ### I3. See which step I am on

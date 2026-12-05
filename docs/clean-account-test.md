@@ -27,9 +27,10 @@ This is the main path: it needs nothing but the Claude app on the phone.
    Set up Rise for me. Read https://raw.githubusercontent.com/DottoLeao/rise/main/START.md and follow its instructions in this chat.
    ```
 
-3. Claude should read the file, say in two lines that this is a test run with eight short tests, and wait for you to say "go".
+3. Claude should read the file and first ask, in English, which language you want, with numbered options or your own language typed in. Answer it.
+4. Claude should then switch to that language, say in two lines that this is a test run with eight short tests, and wait for you to say "go".
 
-Record: could Claude read the file? Did it answer in your language? Did it wait for "go" before doing anything?
+Record: could Claude read the file? Did it ask the language first, in English? Did it then speak only in the language you chose? Did it wait for "go" before doing anything?
 
 ### T2. Install as a plugin on the web (I1, optional)
 
