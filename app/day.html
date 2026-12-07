@@ -175,8 +175,13 @@ const Adapter = {
 };
 function pickList(p, keys) {
   if (Array.isArray(p)) return p;
-  if (p && typeof p === 'object') { for (const k of keys) if (Array.isArray(p[k])) return p[k]; }
-  return [];
+  if (p == null) return [];
+  if (typeof p === 'object') {
+    for (const k of keys) if (Array.isArray(p[k])) return p[k];
+    const arr = Object.values(p).find(Array.isArray); if (arr) return arr;
+    if (Object.keys(p).filter((k) => !/token|omitted/i.test(k)).length === 0) return [];
+  }
+  throw { code: 'bad_shape', message: 'unexpected answer from the connector' };
 }
 /* ============ RISE ADAPTER: END ============ */
 
@@ -250,6 +255,12 @@ const localISO = (d) => ymd(d) + 'T' + hm(d) + ':' + pad(d.getSeconds());
 const today = () => ymd(new Date());
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+function normSettings(v) {
+  if (!v) return null;
+  return { ...v, connectors: { calendar: null, gmail: null, ...(v.connectors || {}) }, briefing: { time: '07:00', content: 'both', ...(v.briefing || {}) },
+    order: Array.isArray(v.order) && v.order.length ? v.order : ['briefing', 'agenda', 'tasks', 'habits'], task: v.task || { created: false } };
+}
+
 /* ---------- Writes: one at a time per document ---------- */
 const queues = {};
 function write(path, obj) {
@@ -301,15 +312,15 @@ function normEvent(e) {
 async function prepareBriefing() {
   if (S.preparing || !Adapter.sample) return;
   S.preparing = true; S.prepErr = null; render();
-  const set = S.settings, content = set.briefing ? set.briefing.content : 'both';
+  const set = S.settings, content = set.briefing.content || 'both';
   try {
-    if (S.events === null) await loadEvents();
+    if (content !== 'email' && set.connectors.calendar) { await loadEvents(); if (S.eventsErr) throw { message: S.eventsErr }; }
     let mails = [];
     if (content !== 'calendar' && set.connectors.gmail) {
-      try {
-        const th = await Adapter.threads('in:inbox newer_than:1d -category:promotions -category:social', 25);
-        mails = th.map((x, i) => { const m = (x.messages && x.messages[x.messages.length - 1]) || x; return { ref: 'm' + i, threadId: x.id, messageId: m.id, from: m.sender || m.from || '', subject: m.subject || x.subject || '', snippet: (m.snippet || x.snippet || '').slice(0, 300) }; });
-      } catch (e) { S.prepErr = connText(e, set.connectors.gmail); }
+      let th;
+      try { th = await Adapter.threads('in:inbox newer_than:1d -category:promotions -category:social', 25); }
+      catch (e) { throw { message: connText(e, set.connectors.gmail) }; }
+      mails = th.map((x, i) => { const m = (x.messages && x.messages[x.messages.length - 1]) || x; return { ref: 'm' + i, threadId: x.id, messageId: m.id, from: m.sender || m.from || '', subject: m.subject || x.subject || '', snippet: (m.snippet || x.snippet || '').slice(0, 300) }; });
     }
     const evs = content === 'email' ? [] : (S.events || []);
     const inv = content === 'email' ? [] : S.invites.slice(0, 3);
@@ -332,7 +343,7 @@ async function prepareBriefing() {
     saveBriefing();
     addLog('read', t('lgRead'), t('lgReadD'));
     addLog('read', t('lgBrief'), t('lgBriefD', { e: evs.length, m: items.length }));
-  } catch (e) { S.prepErr = t('failed', { m: msg(e) }); }
+  } catch (e) { S.prepErr = e && e.message && !e.code ? e.message : t('failed', { m: msg(e) }); }
   S.preparing = false; render();
 }
 function cleanFrom(f) { return String(f || '').replace(/\s*<[^>]*>\s*$/, '').replace(/^"|"$/g, '') || String(f || ''); }
@@ -359,17 +370,21 @@ function addTasks(list, quiet) {
   if (!items.length) return [];
   S.tasks.items = [...items, ...S.tasks.items]; saveTasks();
   items.forEach((x) => addLog('add', t('lgTask'), x.label));
-  items.filter((x) => x.at && x.rem != null).forEach((x) => makeReminder(x));
-  if (!quiet) showToast(items.length === 1 ? t('added1') : t('addedN', { n: items.length }), () => { S.tasks.items = S.tasks.items.filter((y) => !items.includes(y)); saveTasks(); render(); });
+  items.filter((x) => x.at && x.rem != null).forEach((x) => makeReminder(x.id));
+  const ids = items.map((x) => x.id);
+  if (!quiet) showToast(items.length === 1 ? t('added1') : t('addedN', { n: items.length }), () => { S.tasks.items.filter((y) => ids.includes(y.id) && y.eventId).forEach((y) => Adapter.removeEvent(y.eventId).catch(() => {})); S.tasks.items = S.tasks.items.filter((y) => !ids.includes(y.id)); saveTasks(); render(); });
   render(); return items;
 }
-async function makeReminder(task) {
-  if (!Adapter.mcp || !S.settings.connectors.calendar || !task.at) return;
+const taskById = (id) => S.tasks.items.find((y) => y.id === id);
+async function makeReminder(id) {
+  const task = taskById(id);
+  if (!task || !Adapter.mcp || !S.settings.connectors.calendar || !task.at) return;
   const st = new Date(task.date + 'T' + task.at + ':00'); const en = new Date(st.getTime() + 30 * 60000);
   try {
-    if (task.eventId) { await Adapter.removeEvent(task.eventId).catch(() => {}); task.eventId = null; }
-    task.eventId = await Adapter.addReminder(task.label, localISO(st), localISO(en), task.rem || 0);
-    saveTasks(); addLog('add', t('lgRem'), task.label + ' · ' + task.at);
+    if (task.eventId) await Adapter.removeEvent(task.eventId).catch(() => {});
+    const ev = await Adapter.addReminder(task.label, localISO(st), localISO(en), task.rem || 0);
+    const cur = taskById(id); if (!cur) { if (ev) Adapter.removeEvent(ev).catch(() => {}); return; }
+    cur.eventId = ev; saveTasks(); addLog('add', t('lgRem'), cur.label + ' · ' + cur.at);
   } catch (e) { showToast(t('failed', { m: msg(e) })); }
 }
 async function submitDraft(text) {
@@ -561,7 +576,7 @@ function tasksCard(d) {
   list.forEach((x) => {
     const ed = S.editId === x.id;
     const row = h('div', { class: fresh('t' + x.id) ? 'trow nw' : 'trow' },
-      h('button', { class: x.done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(x.done), onclick: () => { x.done = !x.done; x.doneOn = x.done ? td : null; saveTasks(); render(); } },
+      h('button', { class: x.done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(x.done), onclick: () => { const y = taskById(x.id); if (!y) return; y.done = !y.done; y.doneOn = y.done ? td : null; saveTasks(); render(); } },
         h('span', { class: 'cb', html: ICON.check }),
         h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, h('span', { class: 'tt' }, x.label),
           x.at ? h('span', { class: 'sub' }, h('span', null, (x.date === td ? t('today') : fmtDay(x.date)) + ' ' + x.at), x.rem != null ? h('span', { style: 'display:flex;align-items:center;gap:5px' }, ico('bell'), t('remShow', { t: remLabel(x.at, x.rem) })) : null) : null)),
@@ -573,14 +588,16 @@ function tasksCard(d) {
 }
 function editor(x) {
   const e = S.edit;
-  const save = () => { const changed = (e.at || null) !== x.at || (e.rem === '' ? null : Number(e.rem)) !== x.rem; x.label = e.label.trim() || x.label; x.at = e.at || null; x.rem = x.at && e.rem !== '' ? Number(e.rem) : null; S.editId = null; saveTasks(); if (changed && x.at && x.rem != null) makeReminder(x); render(); };
+  const save = () => { const y = taskById(x.id); S.editId = null; if (!y) { render(); return; } const changed = (e.at || null) !== y.at || (e.rem === '' ? null : Number(e.rem)) !== y.rem; y.label = e.label.trim() || y.label; y.at = e.at || null; y.rem = y.at && e.rem !== '' ? Number(e.rem) : null;
+    if (changed && y.eventId && y.rem == null) { Adapter.removeEvent(y.eventId).catch(() => {}); y.eventId = null; }
+    saveTasks(); if (changed && y.at && y.rem != null) makeReminder(y.id); render(); };
   const rems = [['', t('remNone')], ['0', t('remAt')], ['10', t('rem10')], ['30', t('rem30')], ['60', t('rem60')]];
   return h('div', { class: 'ed', style: 'animation:open .45s cubic-bezier(.2,.7,.2,1) both' },
     h('input', { class: 'ei', id: 'ed-label', 'aria-label': t('taskText'), value: e.label, oninput: (ev) => { e.label = ev.target.value; }, onkeydown: (ev) => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') { S.editId = null; render(); } } }),
     h('label', { class: 'row mut' }, t('starts'), h('input', { class: 'ei tm', type: 'time', value: e.at, onchange: (ev) => { e.at = ev.target.value; render(); } })),
     e.at ? h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('span', { class: 'mut' }, t('reminder')), h('div', { class: 'chips' }, rems.map(([v, l]) => h('button', { class: e.rem === v ? 'ch on' : 'ch', type: 'button', 'aria-pressed': String(e.rem === v), onclick: () => { e.rem = v; render(); } }, l))), S.settings.connectors.calendar ? null : h('p', { class: 'mut2' }, t('needsCal'))) : null,
     h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'pri', type: 'button', style: 'height:44px', onclick: save }, t('save')),
-      h('button', { class: 'del', type: 'button', onclick: () => { if (x.eventId) Adapter.removeEvent(x.eventId).catch(() => {}); const keep = S.tasks.items; S.tasks.items = keep.filter((y) => y !== x); S.editId = null; saveTasks(); addLog('add', t('lgDel'), x.label); showToast(t('lgDel'), () => { S.tasks.items = keep; saveTasks(); render(); }); render(); } }, t('delete'))));
+      h('button', { class: 'del', type: 'button', onclick: () => { const y0 = taskById(x.id); if (y0 && y0.eventId) Adapter.removeEvent(y0.eventId).catch(() => {}); const keep = S.tasks.items.map((y) => y.id === x.id ? { ...y, eventId: null } : y); S.tasks.items = keep.filter((y) => y.id !== x.id); S.editId = null; saveTasks(); addLog('add', t('lgDel'), x.label); showToast(t('lgDel'), () => { S.tasks.items = keep; saveTasks(); render(); }); render(); } }, t('delete'))));
 }
 function habitsCard(d) {
   const td = today(); const hs = S.habits.items; const k = hs.filter((x) => checked(td, x.id)).length;
@@ -616,19 +633,20 @@ document.getElementById('bar').onsubmit = (e) => { e.preventDefault(); const el 
   render();
   const caps = await Adapter.init();
   if (!caps.data) { S.ready = true; S.store = false; render(); return; }
-  let first = true; let loaded = 0;
-  const done = () => { if (++loaded === 5 && first) { first = false; S.ready = true; afterLoad(); } render(); };
-  const timer = setTimeout(() => { if (first) { first = false; S.ready = true; render(); } }, 10000);
-  Adapter.watch('rise/settings', (v) => { S.settings = v; lang = (v && v.language) || 'en'; done(); }, () => done());
-  Adapter.watch('rise/tasks', (v) => { S.tasks = v && Array.isArray(v.items) ? { items: v.items.map((x) => ({ ...x })) } : { items: [] }; done(); }, () => done());
-  Adapter.watch('rise/habits', (v) => { S.habits = v ? { items: v.items || [], checks: v.checks || {} } : { items: [], checks: {} }; done(); }, () => done());
-  Adapter.watch('rise/briefing', (v) => { S.briefing = v; done(); }, () => done());
-  Adapter.watch('rise/log', (v) => { S.log = v && Array.isArray(v.items) ? v : { items: [] }; done(); }, () => done());
+  const got = new Set(); let started = false;
+  const done = (path) => { got.add(path); if (!S.ready && (got.size === 5 || (got.has('rise/settings') && got.has('rise/briefing')))) { S.ready = true; } if (S.ready && S.settings && got.has('rise/briefing')) afterLoad(); render(); };
+  const timer = setTimeout(() => { S.ready = true; got.add('rise/briefing'); if (S.settings) afterLoad(); render(); }, 10000);
+  const watchDoc = (path, fn) => Adapter.watch(path, (v) => { fn(v); done(path); }, () => done(path));
+  watchDoc('rise/settings', (v) => { S.settings = normSettings(v); lang = (S.settings && S.settings.language) || 'en'; });
+  watchDoc('rise/tasks', (v) => { S.tasks = v && Array.isArray(v.items) ? { items: v.items.map((x) => ({ ...x })) } : { items: [] }; });
+  watchDoc('rise/habits', (v) => { S.habits = v ? { items: v.items || [], checks: { ...(v.checks || {}) } } : { items: [], checks: {} }; });
+  watchDoc('rise/briefing', (v) => { S.briefing = v ? { ...v } : null; });
+  watchDoc('rise/log', (v) => { S.log = v && Array.isArray(v.items) ? { items: v.items.slice() } : { items: [] }; });
   async function afterLoad() {
+    if (started) return; started = true;
     clearTimeout(timer);
-    if (!S.settings) return;
     await loadEvents(); render();
-    const b = S.briefing; const due = S.settings.briefing && S.settings.briefing.time ? S.settings.briefing.time : '07:00';
+    const b = S.briefing; const due = S.settings.briefing.time || '07:00';
     if ((!b || b.date !== today()) && hm(new Date()) >= due) prepareBriefing();
   }
   setInterval(() => { if (S.ready && S.settings && !document.hidden) { loadEvents().then(render); } }, 5 * 60000);
