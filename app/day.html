@@ -459,9 +459,43 @@ function inline(s) { return s.split(/(\*\*[^*]+\*\*)/g).map((p) => /^\*\*[^*]+\*
 
 /* ---------- Render ---------- */
 const app = document.getElementById('app');
-let entering = true; const seen = new Set();
-const IN = (d) => entering ? ' in ' + (d || '') : '';
-const fresh = (id) => { const n = !entering && !seen.has(id); seen.add(id); return n; };
+// Each render builds a new tree and patches it into the page: elements that stay are kept, so their CSS
+// transitions play (open and close, checks, chevrons); new elements play their entrance once; elements with
+// a data-k key that disappear play their exit before they are removed. Keys starting with "!" leave at once.
+const IN = (d) => ' in ' + (d || '');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const HANDLERS = ['onclick', 'oninput', 'onkeydown', 'onchange'];
+const keyOf = (n) => n.nodeType === 1 && n.getAttribute('data-k');
+function patchEl(old, nu) {
+  for (const a of [...old.attributes]) if (!nu.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of nu.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  for (const k of HANDLERS) if (old[k] !== nu[k]) old[k] = nu[k];
+  patchKids(old, nu);
+}
+function patchKids(old, nu) {
+  const olds = [...old.childNodes].filter((n) => !n._leaving);
+  const byKey = new Map(); const loose = [];
+  olds.forEach((n) => { const k = keyOf(n); if (k) byKey.set(k, n); else loose.push(n); });
+  const used = new Set(); const list = []; let li = 0;
+  for (const n of [...nu.childNodes]) {
+    const k = keyOf(n); let m = null;
+    if (k) { m = byKey.get(k); if (m && m.tagName !== n.tagName) m = null; }
+    else while (li < loose.length) { const c = loose[li++]; if (c.nodeType === n.nodeType && (c.nodeType !== 1 || c.tagName === n.tagName)) { m = c; break; } }
+    if (m) { used.add(m); if (m.nodeType === 1) patchEl(m, n); else if (m.data !== n.data) m.data = n.data; list.push(m); } else list.push(n);
+  }
+  olds.forEach((n) => { if (used.has(n)) return; const k = keyOf(n); if (k && k[0] !== '!') leave(n); else n.remove(); });
+  let prev = null;
+  for (const n of list) { let want = prev ? prev.nextSibling : old.firstChild; while (want && want._leaving) want = want.nextSibling; if (want !== n) old.insertBefore(n, want); prev = n; }
+}
+function leave(el) {
+  el._leaving = true;
+  if (calm.matches) { el.remove(); return; }
+  const r = el.getBoundingClientRect(); const s = el.style;
+  s.animation = 'none'; s.pointerEvents = 'none'; s.overflow = 'hidden'; s.height = r.height + 'px'; void el.offsetHeight;
+  s.transition = 'height .4s cubic-bezier(.4,0,.2,1),margin .4s cubic-bezier(.4,0,.2,1),padding .4s cubic-bezier(.4,0,.2,1),opacity .25s,filter .25s,transform .3s';
+  s.height = '0px'; s.paddingTop = s.paddingBottom = s.marginTop = s.marginBottom = '0px'; s.opacity = '0'; s.filter = 'blur(6px)'; s.transform = 'translateY(-6px) scale(.98)';
+  setTimeout(() => el.remove(), 420);
+}
 function render() {
   S.now = new Date();
   document.documentElement.lang = lang;
@@ -470,17 +504,18 @@ function render() {
   document.getElementById('addBtn').setAttribute('aria-label', t('addAria'));
   document.getElementById('bar').style.display = S.settings ? '' : 'none';
   const keep = document.activeElement && document.activeElement.id; const sel = keep && document.activeElement.selectionStart;
-  app.replaceChildren();
-  if (!S.ready) { app.append(h('div', { class: 'g card empty' + IN() }, h('span', { class: 'spin', 'aria-hidden': 'true', style: 'margin:0 auto' }))); return; }
-  if (!S.store) { app.append(h('div', { class: 'g card empty' + IN() }, h('h2', null, t('noStore')))); return; }
-  if (!S.settings) { app.append(h('div', { class: 'g card empty' + IN() }, h('h2', null, t('noData')), h('p', { class: 'mut' }, t('noDataHint')))); return; }
-  app.append(header(), ruler());
-  const order = (S.settings.order || ['briefing', 'agenda', 'tasks', 'habits']).filter((x) => x !== 'habits' || S.habits.items.length);
-  const blocks = { briefing: briefingCard, agenda: agendaCard, tasks: tasksCard, habits: habitsCard };
-  const parts = order.filter((k) => blocks[k]).map((k, i) => blocks[k]('d' + Math.min(5, i + 2)));
-  const left = h('div', { class: 'col' }, parts.slice(0, 2)); const right = h('div', { class: 'col' }, parts.slice(2), logCard());
-  app.append(h('div', { class: 'cols' }, left, right));
-  if (entering) setTimeout(() => { entering = false; }, 1600);
+  const out = [];
+  if (!S.ready) out.push(h('div', { class: 'g card empty' + IN(), 'data-k': '!load' }, h('span', { class: 'spin', 'aria-hidden': 'true', style: 'margin:0 auto' })));
+  else if (!S.store) out.push(h('div', { class: 'g card empty' + IN(), 'data-k': '!nostore' }, h('h2', null, t('noStore'))));
+  else if (!S.settings) out.push(h('div', { class: 'g card empty' + IN(), 'data-k': '!nodata' }, h('h2', null, t('noData')), h('p', { class: 'mut' }, t('noDataHint'))));
+  else {
+    const order = (S.settings.order || ['briefing', 'agenda', 'tasks', 'habits']).filter((x) => x !== 'habits' || S.habits.items.length);
+    const blocks = { briefing: briefingCard, agenda: agendaCard, tasks: tasksCard, habits: habitsCard };
+    const parts = order.filter((k) => blocks[k]).map((k, i) => { const el = blocks[k]('d' + Math.min(5, i + 2)); el.setAttribute('data-k', k); return el; });
+    const left = h('div', { class: 'col', 'data-k': 'cl' }, parts.slice(0, 2)); const right = h('div', { class: 'col', 'data-k': 'cr' }, parts.slice(2), logCard());
+    out.push(header(), ruler(), h('div', { class: 'cols', 'data-k': 'cols' }, left, right));
+  }
+  patchKids(app, h('div', null, out));
   if (keep) { const el = document.getElementById(keep); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
 }
 function header() {
@@ -488,7 +523,7 @@ function header() {
   const date = S.now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
   const stamp = S.eventsAt || (S.briefing && S.briefing.date === today() && new Date(S.briefing.preparedAt));
   const old = !!S.eventsErr;
-  return h('div', { class: 'hd' + IN() },
+  return h('div', { class: 'hd' + IN(), 'data-k': 'hd' },
     h('div', { style: 'display:flex;flex-direction:column;gap:2px' }, h('p', { class: 'mut', style: 'font-size:14px' }, date), h('h1', null, greet)),
     stamp && !isNaN(stamp) ? h('div', { class: 'fresh' }, h('span', { class: old ? 'dot old' : 'dot', 'aria-hidden': 'true' }), old ? t('oldData', { t: hm(stamp) }) : t('updated', { t: hm(stamp) })) : null);
 }
@@ -500,7 +535,7 @@ function ruler() {
   const ticks = h('div', { class: 'ticks', 'aria-hidden': 'true' }); for (let i = 0; i < n; i++) ticks.append(h('span', { class: 'tc' + (i === nowIdx ? ' now' : evIdx.has(i) ? ' ev' : i < nowIdx ? ' lit' : '') }));
   const todays = S.tasks.items.filter((x) => x.date <= today() && (!x.done || x.doneOn === today()));
   const done = todays.filter((x) => x.done).length;
-  return h('div', { class: 'g card rul' + IN('d1') },
+  return h('div', { class: 'g card rul' + IN('d1'), 'data-k': 'rul' },
     h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:8px' },
       h('div', { class: 'row', style: 'font-size:12px;color:rgba(255,255,255,.7)' }, h('span', null, '7:00'), h('span', null, '22:00')), ticks,
       h('span', { style: 'font-size:12px;color:rgba(255,255,255,.7)' }, evs.length === 0 ? t('ev0') : evs.length === 1 ? t('ev1') : t('evN', { n: evs.length }))),
@@ -512,7 +547,7 @@ function briefingCard(d) {
   const time = b ? (b.preparedAt || '').slice(11, 16) : '';
   const sub = b ? time + ' · ' + (b.preparedBy === 'task' ? t('byTask') : t('byScreen')) + ' · ' + (items.length === 0 ? t('nothingWaiting') : waiting ? t('waitN', { n: waiting }) : t('allHandled')) : S.preparing ? t('preparing') : '';
   const body = h('div', { class: 'inner' });
-  if (S.preparing) body.append(h('p', { class: 'mut', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('preparing')));
+  if (S.preparing) body.append(h('p', { class: 'mut nw', 'data-k': 'prep', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('preparing')));
   else if (!b) body.append(h('p', { class: 'mut' }, t('noBriefing')), Adapter.sample ? h('div', null, h('button', { class: 'ab', type: 'button', onclick: prepareBriefing }, t('prepareNow'))) : null);
   if (S.prepErr) body.append(h('p', { class: 'warn' }, S.prepErr));
   if (b) {
@@ -534,15 +569,15 @@ function briefItem(it, b) {
   const labels = { reply: t('reply'), task: t('makeTask'), accept: t('accept'), decline: t('decline') };
   const doneL = { reply: t('doneReply'), task: t('doneTask'), accept: t('doneAccept'), decline: t('doneDecline') };
   const conf = { reply: t('sendReply'), task: t('addTask'), accept: t('sendAnswer'), decline: t('sendAnswer') };
-  const el = h('article', { class: fresh('b' + it.id) ? 'item nw' : 'item' },
+  const el = h('article', { class: 'item nw', 'data-k': 'b' + it.id },
     h('div', { style: 'display:flex;flex-direction:column;gap:3px' },
       h('div', { class: 'row', style: 'align-items:baseline' }, h('p', { class: 'mut' }, it.from), it.tag !== 'info' && !doneKind ? h('span', { class: 'tag' }, it.tag === 'invite' ? t('accept') + ' / ' + t('decline') : t('reply')) : null),
       h('h3', null, it.subject), it.why ? h('div', { class: 'mut', style: 'line-height:1.4' }, md(it.why)) : null));
-  if (doneKind) { el.append(h('p', { class: 'ok' }, ico('ok'), doneL[doneKind])); return el; }
-  if (it.actions && it.actions.length) el.append(h('div', { class: 'acts' }, it.actions.map((a) => h('button', { class: openKind === a.kind ? 'ab on' : 'ab', type: 'button', onclick: () => { S.open = openKind === a.kind ? null : { id: it.id, kind: a.kind }; render(); } }, labels[a.kind]))));
+  if (doneKind) { el.append(h('p', { class: 'ok nw', 'data-k': 'ok' }, ico('ok'), doneL[doneKind])); return el; }
+  if (it.actions && it.actions.length) el.append(h('div', { class: 'acts', 'data-k': 'acts' }, it.actions.map((a) => h('button', { class: openKind === a.kind ? 'ab on' : 'ab', type: 'button', onclick: () => { S.open = openKind === a.kind ? null : { id: it.id, kind: a.kind }; render(); } }, labels[a.kind]))));
   if (openKind) {
     const key = it.id + '.' + openKind; const a = it.actions.find((x) => x.kind === openKind) || {};
-    const panel = h('div', { style: 'display:flex;flex-direction:column;gap:10px;animation:open .45s cubic-bezier(.2,.7,.2,1) both' });
+    const panel = h('div', { 'data-k': 'p' + openKind, style: 'display:flex;flex-direction:column;gap:10px;animation:open .45s cubic-bezier(.2,.7,.2,1) both' });
     if (openKind === 'reply' || openKind === 'task') panel.append(h('textarea', { class: 'ta', id: 'ta-' + it.id, rows: openKind === 'reply' ? 5 : 2, 'aria-label': conf[openKind], oninput: (e) => { S.drafts[key] = e.target.value; } }, S.drafts[key] ?? a.text ?? ''));
     panel.append(h('p', { class: 'mut2' }, openKind === 'task' ? t('noteTask') : t('noteEdit')),
       h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'pri', type: 'button', disabled: S.busy[it.id], onclick: () => confirmAction(it, openKind) }, S.busy[it.id] ? t('sending') : conf[openKind]), h('button', { class: 'sec', type: 'button', onclick: () => { S.open = null; render(); } }, t('notNow'))));
@@ -562,7 +597,7 @@ function agendaCard(d) {
     if (e.time) { const [a, b] = e.time.split(':').map(Number); const st = a * 60 + b; const [x, y] = (e.end || e.time).split(':').map(Number); const en = x * 60 + y;
       if (st <= mins && mins < en) { note = t('now') + (e.where ? ' · ' + e.where : ''); next = true; }
       else if (st > mins && !nextMarked) { nextMarked = true; next = true; if (st - mins <= 60) note = (e.where ? e.where + ' · ' : '') + t('inMin', { n: st - mins }); } }
-    c.append(h('div', { class: 'ev' }, h('p', { class: next ? 'evt next' : 'evt' }, e.time || t('allDay')), h('div', { style: 'flex:1;display:flex;flex-direction:column;gap:2px' }, h('p', { style: 'font-size:16px;font-weight:400' }, e.title), note ? h('p', { class: 'mut' }, note) : null)));
+    c.append(h('div', { class: 'ev nw', 'data-k': 'e' + (e.id || (e.time || '') + e.title) }, h('p', { class: next ? 'evt next' : 'evt' }, e.time || t('allDay')), h('div', { style: 'flex:1;display:flex;flex-direction:column;gap:2px' }, h('p', { style: 'font-size:16px;font-weight:400' }, e.title), note ? h('p', { class: 'mut' }, note) : null)));
   });
   return c;
 }
@@ -571,11 +606,11 @@ function tasksCard(d) {
   const td = today();
   const list = S.tasks.items.filter((x) => x.date <= td && (!x.done || x.doneOn === td));
   const c = h('section', { class: 'g card' + IN(d), style: 'gap:6px;padding-bottom:12px' }, h('h2', { style: 'margin-bottom:4px' }, t('tasks')));
-  if (S.adding) c.append(h('p', { class: 'mut', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('reading')));
-  if (!list.length && !S.adding) c.append(h('p', { class: 'mut' }, t('noTasks')));
+  if (S.adding) c.append(h('p', { class: 'mut nw', 'data-k': 'adding', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('reading')));
+  if (!list.length && !S.adding) c.append(h('p', { class: 'mut nw', 'data-k': 'none' }, t('noTasks')));
   list.forEach((x) => {
     const ed = S.editId === x.id;
-    const row = h('div', { class: fresh('t' + x.id) ? 'trow nw' : 'trow' },
+    const row = h('div', { class: 'trow nw', 'data-k': 't' + x.id },
       h('button', { class: x.done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(x.done), onclick: () => { const y = taskById(x.id); if (!y) return; y.done = !y.done; y.doneOn = y.done ? td : null; saveTasks(); render(); } },
         h('span', { class: 'cb', html: ICON.check }),
         h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, h('span', { class: 'tt' }, x.label),
@@ -592,7 +627,7 @@ function editor(x) {
     if (changed && y.eventId && y.rem == null) { Adapter.removeEvent(y.eventId).catch(() => {}); y.eventId = null; }
     saveTasks(); if (changed && y.at && y.rem != null) makeReminder(y.id); render(); };
   const rems = [['', t('remNone')], ['0', t('remAt')], ['10', t('rem10')], ['30', t('rem30')], ['60', t('rem60')]];
-  return h('div', { class: 'ed', style: 'animation:open .45s cubic-bezier(.2,.7,.2,1) both' },
+  return h('div', { class: 'ed', 'data-k': 'ed' + x.id, style: 'animation:open .45s cubic-bezier(.2,.7,.2,1) both' },
     h('input', { class: 'ei', id: 'ed-label', 'aria-label': t('taskText'), value: e.label, oninput: (ev) => { e.label = ev.target.value; }, onkeydown: (ev) => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') { S.editId = null; render(); } } }),
     h('label', { class: 'row mut' }, t('starts'), h('input', { class: 'ei tm', type: 'time', value: e.at, onchange: (ev) => { e.at = ev.target.value; render(); } })),
     e.at ? h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('span', { class: 'mut' }, t('reminder')), h('div', { class: 'chips' }, rems.map(([v, l]) => h('button', { class: e.rem === v ? 'ch on' : 'ch', type: 'button', 'aria-pressed': String(e.rem === v), onclick: () => { e.rem = v; render(); } }, l))), S.settings.connectors.calendar ? null : h('p', { class: 'mut2' }, t('needsCal'))) : null,
@@ -606,7 +641,7 @@ function habitsCard(d) {
   const c = h('section', { class: 'g card' + IN(d), style: 'gap:6px;padding-bottom:14px' }, h('div', { class: 'row', style: 'align-items:baseline;margin-bottom:4px' }, h('h2', null, t('habits')), h('p', { class: 'mut' }, t('habSum', { k, n: hs.length }))));
   hs.forEach((x) => {
     const done = checked(td, x.id); const n = streak(x.id); const hit = days.filter((dd) => checked(dd, x.id)).length;
-    c.append(h('button', { class: done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(done), onclick: () => toggleHabit(x.id) },
+    c.append(h('button', { class: done ? 'tk dn' : 'tk', 'data-k': 'h' + x.id, type: 'button', 'aria-pressed': String(done), onclick: () => toggleHabit(x.id) },
       h('span', { class: 'cb', html: ICON.check }),
       h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:3px' }, h('span', { class: 'tt' }, x.label), h('span', { class: n >= 2 ? 'hs' : 'hs z' }, n >= 2 ? t('streak', { n }) : done ? t('doneToday') : t('notYet'))),
       h('span', { class: 'wk', role: 'img', 'aria-label': t('week', { k: hit }) }, days.map((dd) => h('span', { class: 'wd' + (dd > td ? ' f' : checked(dd, x.id) ? ' y' : '') + (dd === td ? ' t' : '') })))));
@@ -616,9 +651,9 @@ function habitsCard(d) {
 }
 function logCard() {
   const items = S.log.items || []; const shown = S.logAll ? items : items.slice(0, 3);
-  const c = h('section', { class: 'g card' + IN('d5'), style: 'gap:4px;padding-bottom:12px' }, h('div', { class: 'row', style: 'align-items:baseline;margin-bottom:6px' }, h('h2', null, t('log')), items.length ? h('p', { class: 'mut' }, t('logCount', { n: items.length })) : null));
+  const c = h('section', { class: 'g card' + IN('d5'), 'data-k': 'log', style: 'gap:4px;padding-bottom:12px' }, h('div', { class: 'row', style: 'align-items:baseline;margin-bottom:6px' }, h('h2', null, t('log')), items.length ? h('p', { class: 'mut' }, t('logCount', { n: items.length })) : null));
   if (!items.length) c.append(h('p', { class: 'mut' }, t('logEmpty')));
-  c.append(h('ol', { class: 'lgl' }, shown.map((e) => h('li', { class: 'lg' }, h('span', { class: 'lt' }, (e.at || '').slice(0, 10) === today() ? (e.at || '').slice(11, 16) : fmtDay((e.at || '').slice(0, 10))), h('span', { class: 'ld ' + (e.kind || 'read'), 'aria-hidden': 'true' }),
+  c.append(h('ol', { class: 'lgl' }, shown.map((e) => h('li', { class: 'lg nw', 'data-k': 'l' + e.at + e.title }, h('span', { class: 'lt' }, (e.at || '').slice(0, 10) === today() ? (e.at || '').slice(11, 16) : fmtDay((e.at || '').slice(0, 10))), h('span', { class: 'ld ' + (e.kind || 'read'), 'aria-hidden': 'true' }),
     h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, h('span', { style: 'font-size:15px;font-weight:400;line-height:1.3' }, e.title), e.detail ? h('span', { class: 'mut', style: 'line-height:1.4' }, e.detail) : null)))));
   if (items.length > 3) c.append(h('button', { class: 'lnk', type: 'button', 'aria-expanded': String(S.logAll), onclick: () => { S.logAll = !S.logAll; render(); } }, S.logAll ? t('showLess') : t('showAll', { n: items.length })));
   c.append(h('p', { class: 'mut2' }, t('logNote')));
