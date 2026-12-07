@@ -2,14 +2,14 @@
 
 Several stories depend on things we have not confirmed in Claude (the issues labeled `needs-test`). This test answers them on a Claude account that has never used Rise, so nothing left over from development hides a problem.
 
-The test uses a small test version of the plugin. It does not build the real app: it only checks that each piece Rise needs is possible.
+The test uses its own instructions, `docs/test-START.md`, not the Rise setup in `START.md`. It does not build the real app: it only checks that each piece Rise needs is possible.
 
 ## Before you start
 
 - A Claude account on a paid plan, with no Rise plugin, no Rise pages and no scheduled tasks from earlier tries. A brand-new account is best.
 - The Claude app installed on a phone and signed in to the same account.
 - A Google account with a few calendar events today and some email, connected to nothing yet in that Claude account.
-- The Rise repository must be public, so Claude can read `START.md` without signing in.
+- The Rise repository must be public, so Claude can read `docs/test-START.md` without signing in.
 - About 30 minutes, plus a wait of up to one hour for the scheduled task in T6.
 
 Write each result in the table at the end: **Works**, **Fails** (with what you saw) or **Not possible** (the option did not exist). A screenshot helps for every Fails.
@@ -24,7 +24,7 @@ This is the main path: it needs nothing but the Claude app on the phone.
 2. Paste this prompt and send it:
 
    ```
-   Set up Rise for me. Read https://raw.githubusercontent.com/DottoLeao/rise/main/START.md and follow its instructions in this chat.
+   Set up Rise for me. Read https://raw.githubusercontent.com/DottoLeao/rise/main/docs/test-START.md and follow its instructions in this chat.
    ```
 
 3. Claude should read the file and first ask, in English, which language you want, with numbered options or your own language typed in. Answer it.

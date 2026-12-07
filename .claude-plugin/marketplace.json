@@ -6,7 +6,7 @@
     {
       "name": "rise",
       "source": "./plugins/rise",
-      "description": "Test version: checks on your account that each piece Rise needs works."
+      "description": "Sets up Rise: your day screen and morning briefing, built in your own Claude."
     }
   ]
 }

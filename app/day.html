@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rise</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0c100e;color:#fff;font-family:'Outfit',system-ui,sans-serif;font-weight:300}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.6)}
+input:focus,textarea:focus{outline:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8fe3b0;outline-offset:2px}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;border-radius:50%}
+.b1{left:-90px;top:-60px;width:340px;height:340px;background:#2f5d47;opacity:.75;filter:blur(70px);animation:drift 16s ease-in-out infinite}
+.b2{right:-120px;top:250px;width:320px;height:320px;background:#8d968f;opacity:.38;filter:blur(80px);animation:drift 22s ease-in-out infinite reverse}
+.b3{left:-60px;bottom:-80px;width:360px;height:300px;background:#1e4636;opacity:.8;filter:blur(80px);animation:drift 16s ease-in-out infinite}
+.b4{right:30px;top:150px;width:120px;height:120px;background:#7c2c25;opacity:.35;filter:blur(60px);animation:drift 22s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26px,-32px) scale(1.14)}}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(14px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes open{from{opacity:0;transform:translateY(-10px);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:34px 16px 120px;display:flex;flex-direction:column;gap:12px}
+.cols{display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:12px}
+@media (min-width:960px){.wrap{max-width:1100px;padding:48px 32px 130px}.cols{flex-direction:row;align-items:flex-start;gap:16px}.col{flex:1;min-width:0;gap:16px}}
+.in{animation:in .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.22s}.d3{animation-delay:.34s}.d4{animation-delay:.46s}.d5{animation-delay:.58s}
+.g{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 40px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px) saturate(125%);backdrop-filter:blur(26px) saturate(125%);border-radius:30px}
+.card{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:34px;line-height:1.1;font-weight:300;letter-spacing:-.01em}
+h2{margin:0;font-size:20px;font-weight:400}
+h3{margin:0;font-size:16px;line-height:1.3;font-weight:400}
+p{margin:0}
+.mut{font-size:13px;color:rgba(255,255,255,.7)}
+.mut2{font-size:12px;line-height:1.4;color:rgba(255,255,255,.6)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 6px 8px}
+.fresh{display:flex;align-items:center;gap:7px;padding-bottom:6px;font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap}
+.dot{position:relative;width:7px;height:7px;border-radius:50%;background:#8fe3b0;flex:none}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 2s ease-out infinite}
+.dot.old{background:#f2c46d}
+.card.rul{flex-direction:row;align-items:center;gap:18px}
+.ticks{height:24px;display:flex;align-items:flex-end;gap:3px}
+.tc{flex:1;height:9px;border-radius:1px;background:rgba(255,255,255,.3)}
+.tc.lit{background:#fff}.tc.ev{height:17px;background:#fff}.tc.now{height:24px;background:#ff5a52;animation:beat 1.8s ease-in-out infinite}
+.big{font-size:46px;line-height:1;font-weight:200;text-align:right}
+.big span{color:rgba(255,255,255,.45)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.icb{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.cv{transition:transform .45s cubic-bezier(.2,.7,.2,1)}.cl .cv{transform:rotate(180deg)}
+.sw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1),opacity .35s,filter .35s}
+.sw>*{min-height:0;overflow:hidden}
+.sw.off{grid-template-rows:0fr;opacity:0;filter:blur(6px);visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.4,0,.2,1),opacity .25s,filter .25s,visibility 0s .45s}
+.inner{display:flex;flex-direction:column;gap:12px;padding:2px}
+.item{border-radius:22px;background:rgba(8,12,10,.34);border:1px solid rgba(255,255,255,.08);padding:14px;display:flex;flex-direction:column;gap:10px}
+.nw{animation:open .45s cubic-bezier(.2,.7,.2,1) both}
+.tag{flex:none;font-size:12px;color:#ff8a80;border:1px solid rgba(255,138,128,.5);border-radius:12px;padding:2px 9px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.ab{height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);font-size:14px;transition:background .2s,color .2s}
+.ab.on{background:#fff;color:#111614;border-color:#fff}
+.ta{width:100%;resize:none;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);padding:12px 14px;font-size:14px;line-height:1.45}
+.pri{flex:1;height:46px;border:0;border-radius:23px;background:#fff;color:#111614;font-size:15px;font-weight:500}
+.sec{height:46px;padding:0 18px;border-radius:23px;border:1px solid rgba(255,255,255,.24);background:none;font-size:15px}
+.ok{display:flex;align-items:center;gap:8px;font-size:14px;color:#8fe3b0}
+.warn{font-size:13px;line-height:1.4;color:#f2c46d}
+.lnk{height:44px;padding:0 4px;border:0;background:none;font-size:14px;display:flex;align-items:center;gap:6px}
+.spin{display:inline-block;width:12px;height:12px;border:1.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.ev{display:flex;gap:16px;align-items:baseline}
+.evt{width:52px;flex:none;font-size:14px;color:rgba(255,255,255,.7)}
+.evt.next{color:#ff8a80}
+.tk{width:100%;min-height:48px;display:flex;align-items:center;gap:14px;padding:4px 0;border:0;background:none;text-align:left;font-size:16px;font-weight:300}
+.cb{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;transition:background .25s,border-color .25s}
+.cb svg{opacity:0}
+.dn .cb{background:#8fe3b0;border-color:#8fe3b0}.dn .cb svg{opacity:1}.dn .cb svg path{stroke-dasharray:16;animation:draw .35s ease-out both}
+.dn .tt{text-decoration:line-through;color:rgba(255,255,255,.62)}
+.tt{transition:color .25s}
+.trow{display:flex;align-items:center;gap:4px}
+.trow .tk{flex:1;min-width:0}
+.eb{flex:none;width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55)}
+.eb.on,.eb:hover{background:rgba(255,255,255,.1);color:#fff}
+.ed{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px 36px}
+.ei{width:100%;height:46px;border-radius:16px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);padding:0 14px;font-size:15px}
+.ei.tm{width:auto;color-scheme:dark}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);font-size:13px;color:rgba(255,255,255,.85)}
+.ch.on{background:#fff;color:#111614;border-color:#fff;font-weight:500}
+.del{height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,138,128,.55);background:none;color:#ff8a80;font-size:15px}
+.sub{font-size:13px;color:rgba(255,255,255,.7);display:flex;gap:12px}
+.hs{font-size:12px;color:#8fe3b0}.hs.z{color:rgba(255,255,255,.55)}
+.wk{flex:none;display:flex;gap:5px;align-items:center}
+.wd{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16)}
+.wd.y{background:#8fe3b0}.wd.f{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.wd.t{transform:scale(1.25);box-shadow:0 0 0 2px rgba(12,16,14,.9),0 0 0 3px rgba(255,255,255,.45)}
+.lg{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);list-style:none}
+.lgl{margin:0;padding:0}
+.lt{flex:none;width:52px;font-size:12px;line-height:1.6;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+.ld{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:rgba(255,255,255,.5)}
+.ld.sent{background:#ff8a80}.ld.add{background:#8fe3b0}.ld.draft{background:#f2c46d}.ld.warn{background:none;box-shadow:inset 0 0 0 2px #f2c46d}
+.lo{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.md strong{font-weight:500}.md ul{margin:4px 0;padding-left:18px}.md p+p{margin-top:6px}
+.bar{position:fixed;left:16px;right:16px;bottom:16px;z-index:3;max-width:528px;margin:0 auto;height:58px;border-radius:29px;padding:0 7px 0 20px;display:flex;align-items:center;gap:10px;background:rgba(20,26,23,.72)}
+.bar input{flex:1;min-width:0;height:44px;border:0;background:none;font-size:15px}
+.go{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.fade{position:fixed;left:0;right:0;bottom:0;height:90px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(12,16,14,0),rgba(12,16,14,.9) 34%,rgba(12,16,14,.96))}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;z-index:3;max-width:528px;margin:0 auto;border-radius:24px;min-height:48px;padding:0 8px 0 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(20,26,23,.86);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),filter .35s}
+.toast.off{opacity:0;transform:translateY(14px) scale(.97);filter:blur(6px);visibility:hidden;pointer-events:none;transition:opacity .25s,transform .3s,filter .25s,visibility 0s .3s}
+.toast button{height:44px;padding:0 12px;border:0;background:none;font-size:14px;font-weight:500}
+.empty{padding:40px 20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+[dir=rtl] .tk,[dir=rtl] .lnk{text-align:right}
+[dir=rtl] .ed{padding:2px 36px 12px 0}
+[dir=rtl] .eb{margin-right:0;margin-left:-10px}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+<main class="wrap" id="app"></main>
+<div class="fade" aria-hidden="true"></div>
+<div class="toast off" id="toast" role="status"><span id="toastText"></span><button id="toastUndo" type="button"></button></div>
+<form class="bar g" id="bar">
+<input id="draft" autocomplete="off" enterkeyhint="send">
+<button class="go" id="addBtn" type="submit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111614" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"></path></svg></button>
+</form>
+
+<script>
+/* ============ RISE ADAPTER: START ============
+   The only part of this page that talks to the platform: saved data,
+   connectors and the AI. It is written for the claude.ai artifact runtime
+   (claude.use("db" | "mcp" | "sample")). If the runtime you publish to is
+   different, rewrite only this block and keep every function's name,
+   arguments and return value. Nothing outside this block may call the
+   platform directly. */
+const CAL = 'Google Calendar';   // connector display names; the installer may change them
+const GMAIL = 'Gmail';
+const Adapter = {
+  db: null, mcp: null, sample: null,
+  async init() {
+    const use = (n) => (window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+    const [db, mcp, sample] = await Promise.all([use('db'), use('mcp'), use('sample')]);
+    this.db = db; this.mcp = mcp; this.sample = sample;
+    return { data: !!db, connectors: !!mcp, ai: !!sample };
+  },
+  // Saved data. watch(path, fn) calls fn(object|null) now and on every change; returns a stop function.
+  watch(path, fn, onError) {
+    if (!this.db) { fn(null); return () => {}; }
+    return this.db.doc(path).onSnapshot((s) => fn(s.exists ? s.data() : null), (e) => onError && onError(e));
+  },
+  async load(path) { if (!this.db) return null; const s = await this.db.doc(path).get(); return s.exists ? s.data() : null; },
+  async save(path, obj) { if (!this.db) throw new Error('no data store'); await this.db.doc(path).set(obj); },
+  // Connectors. Each returns plain data or throws {code, message}.
+  async events(fromISO, toISO) {
+    const r = await this.mcp.callTool(CAL, 'list_events', { startTime: fromISO, endTime: toISO, orderBy: 'startTime', pageSize: 100 }, { cache: false });
+    return pickList(r.payload, ['events', 'items']);
+  },
+  async threads(query, n) {
+    const r = await this.mcp.callTool(GMAIL, 'search_threads', { query, pageSize: n, view: 'THREAD_VIEW_SUMMARY' }, { cache: false });
+    return pickList(r.payload, ['threads', 'items']);
+  },
+  async reply(messageId, body) { return (await this.mcp.callTool(GMAIL, 'reply', { messageId, body })).payload; },
+  async respond(eventId, status) { return (await this.mcp.callTool(CAL, 'respond_to_event', { eventId, responseStatus: status })).payload; },
+  async addReminder(summary, startISO, endISO, minutes) {
+    const r = await this.mcp.callTool(CAL, 'create_event', { summary, startTime: startISO, endTime: endISO, overrideReminders: [{ method: 'popup', minutes }] });
+    const p = r.payload || {}; return p.id || (p.event && p.event.id) || null;
+  },
+  async removeEvent(eventId) { return (await this.mcp.callTool(CAL, 'delete_event', { eventId })).payload; },
+  // AI. ask() returns text; askJson() returns a parsed value.
+  async ask(prompt) { const r = await this.sample(prompt, { cache: false }); return r.text; },
+  async askJson(prompt) { return await this.sample.json(prompt, { cache: false }); }
+};
+function pickList(p, keys) {
+  if (Array.isArray(p)) return p;
+  if (p && typeof p === 'object') { for (const k of keys) if (Array.isArray(p[k])) return p[k]; }
+  return [];
+}
+/* ============ RISE ADAPTER: END ============ */
+
+/* ---------- Texts. Every visible word is here. Other languages come from rise/settings.strings. ---------- */
+const STR = {
+en: {
+  morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+  updated: 'Updated {t}', oldData: 'Last data from {t}', tasksDone: 'tasks done',
+  ev0: 'No events today', ev1: '1 event today', evN: '{n} events today',
+  briefing: 'Morning briefing', byTask: 'prepared by your scheduled task', byScreen: 'prepared when you opened this screen',
+  preparing: 'Preparing today’s briefing…', waitN: '{n} waiting for you', allHandled: 'all handled', nothingWaiting: 'nothing waiting',
+  noBriefing: 'No briefing for today yet.', prepareNow: 'Prepare it now', taskMissing: 'The scheduled task did not prepare today’s briefing, so this screen did. If this keeps happening, ask in the chat to check the briefing task.',
+  leftN: '{n} more emails were left out', left1: '1 more email was left out', showThem: 'Show them', hide: 'Hide', leftNote: 'Suggestions only. Nothing changes in Gmail until you tap.',
+  reply: 'Reply', makeTask: 'Make task', accept: 'Accept', decline: 'Decline',
+  sendReply: 'Send reply', addTask: 'Add task', sendAnswer: 'Send answer', notNow: 'Not now',
+  noteEdit: 'You can edit this. Nothing is sent until you tap.', noteTask: 'This stays in your own list. You can undo it.',
+  doneReply: 'Reply sent', doneTask: 'Added to your tasks', doneAccept: 'Accepted', doneDecline: 'Declined', sending: 'Sending…',
+  agenda: 'Agenda', noEvents: 'Nothing on your calendar today.', allDay: 'All day', inMin: 'starts in {n} min', now: 'happening now',
+  tasks: 'Tasks', noTasks: 'No tasks. Type or dictate below to add some.', today: 'Today', editTask: 'Edit task', taskText: 'Task text',
+  starts: 'Starts', reminder: 'Reminder', remNone: 'None', remAt: 'At start', rem10: '10 min before', rem30: '30 min before', rem60: '1 hour before',
+  remShow: 'Reminder {t}', save: 'Save', delete: 'Delete', needsCal: 'Reminders need Google Calendar connected.',
+  habits: 'Habits', habSum: '{k} of {n} done today', streak: '{n}-day streak', doneToday: 'Done today', notYet: 'Not done yet today',
+  habHint: 'To add, change or remove a habit, just ask in the chat.', week: 'This week: done on {k} days',
+  log: 'What I did', logCount: '{n} actions', showAll: 'Show all {n}', showLess: 'Show less', logNote: 'Anything that reached another person went out only after your tap.', logEmpty: 'Nothing yet.',
+  inputPh: 'Type or dictate what you need to do', addAria: 'Add tasks', added1: 'Added 1 task', addedN: 'Added {n} tasks', undo: 'Undo', reading: 'Reading…',
+  failed: 'That did not work: {m}', connOff: '{s} is not connected. Add it in Settings, Connectors, or ask in the chat.', connAuth: 'Reconnect {s} in Settings, Connectors.', connDown: '{s} is not answering right now. Showing what I had.', connDenied: 'This page is not allowed to use {s}. Allow it when Claude asks.',
+  noData: 'Rise is not set up on this page yet.', noDataHint: 'Go back to the chat where you started Rise and finish the setup.', noStore: 'This page cannot reach its saved data here. Open it in the Claude app or on claude.ai.',
+  lgBrief: 'Prepared your briefing', lgBriefD: '{e} events, {m} emails that need you', lgRead: 'Read your calendar and Gmail', lgReadD: 'Today’s events and the last day of email',
+  lgTask: 'Added a task', lgSent: 'Sent your reply to {w}', lgAcc: 'Accepted the invite from {w}', lgDec: 'Declined the invite from {w}', lgRem: 'Created a calendar reminder', lgDel: 'Deleted a task'
+},
+pt: {
+  morning: 'Bom dia', afternoon: 'Boa tarde', evening: 'Boa noite',
+  updated: 'Atualizado {t}', oldData: 'Últimos dados de {t}', tasksDone: 'tarefas feitas',
+  ev0: 'Nenhum evento hoje', ev1: '1 evento hoje', evN: '{n} eventos hoje',
+  briefing: 'Resumo da manhã', byTask: 'preparado pela tarefa agendada', byScreen: 'preparado quando você abriu esta tela',
+  preparing: 'Preparando o resumo de hoje…', waitN: '{n} esperando por você', allHandled: 'tudo resolvido', nothingWaiting: 'nada esperando',
+  noBriefing: 'Ainda não há resumo de hoje.', prepareNow: 'Preparar agora', taskMissing: 'A tarefa agendada não preparou o resumo de hoje, então esta tela preparou. Se isso se repetir, peça no chat para verificar a tarefa do resumo.',
+  leftN: 'Mais {n} e-mails ficaram de fora', left1: 'Mais 1 e-mail ficou de fora', showThem: 'Mostrar', hide: 'Esconder', leftNote: 'São só sugestões. Nada muda no Gmail até você tocar.',
+  reply: 'Responder', makeTask: 'Virar tarefa', accept: 'Aceitar', decline: 'Recusar',
+  sendReply: 'Enviar resposta', addTask: 'Adicionar tarefa', sendAnswer: 'Enviar resposta', notNow: 'Agora não',
+  noteEdit: 'Você pode editar. Nada é enviado até você tocar.', noteTask: 'Fica só na sua lista. Dá para desfazer.',
+  doneReply: 'Resposta enviada', doneTask: 'Adicionada às tarefas', doneAccept: 'Aceito', doneDecline: 'Recusado', sending: 'Enviando…',
+  agenda: 'Agenda', noEvents: 'Nada na sua agenda hoje.', allDay: 'Dia todo', inMin: 'começa em {n} min', now: 'acontecendo agora',
+  tasks: 'Tarefas', noTasks: 'Nenhuma tarefa. Escreva ou dite abaixo para adicionar.', today: 'Hoje', editTask: 'Editar tarefa', taskText: 'Texto da tarefa',
+  starts: 'Começa', reminder: 'Lembrete', remNone: 'Nenhum', remAt: 'Na hora', rem10: '10 min antes', rem30: '30 min antes', rem60: '1 hora antes',
+  remShow: 'Lembrete {t}', save: 'Salvar', delete: 'Excluir', needsCal: 'Lembretes precisam do Google Agenda conectado.',
+  habits: 'Hábitos', habSum: '{k} de {n} feitos hoje', streak: '{n} dias seguidos', doneToday: 'Feito hoje', notYet: 'Ainda não feito hoje',
+  habHint: 'Para adicionar, mudar ou remover um hábito, é só pedir no chat.', week: 'Esta semana: feito em {k} dias',
+  log: 'O que eu fiz', logCount: '{n} ações', showAll: 'Mostrar todas ({n})', showLess: 'Mostrar menos', logNote: 'Tudo que chegou a outra pessoa só saiu depois do seu toque.', logEmpty: 'Nada ainda.',
+  inputPh: 'Escreva ou dite o que você precisa fazer', addAria: 'Adicionar tarefas', added1: '1 tarefa adicionada', addedN: '{n} tarefas adicionadas', undo: 'Desfazer', reading: 'Lendo…',
+  failed: 'Não deu certo: {m}', connOff: '{s} não está conectado. Conecte em Configurações, Conectores, ou peça no chat.', connAuth: 'Reconecte {s} em Configurações, Conectores.', connDown: '{s} não está respondendo agora. Mostrando o que eu tinha.', connDenied: 'Esta página não tem permissão para usar {s}. Permita quando o Claude perguntar.',
+  noData: 'O Rise ainda não foi configurado nesta página.', noDataHint: 'Volte ao chat onde você começou o Rise e termine a configuração.', noStore: 'Esta página não consegue acessar os dados salvos aqui. Abra no app do Claude ou em claude.ai.',
+  lgBrief: 'Preparei seu resumo', lgBriefD: '{e} eventos, {m} e-mails que precisam de você', lgRead: 'Li sua agenda e o Gmail', lgReadD: 'Eventos de hoje e o último dia de e-mails',
+  lgTask: 'Adicionei uma tarefa', lgSent: 'Enviei sua resposta para {w}', lgAcc: 'Aceitei o convite de {w}', lgDec: 'Recusei o convite de {w}', lgRem: 'Criei um lembrete na agenda', lgDel: 'Excluí uma tarefa'
+}
+};
+
+/* ---------- State ---------- */
+const S = {
+  ready: false, store: true, settings: null, tasks: { items: [] }, habits: { items: [], checks: {} }, briefing: null, log: { items: [] },
+  events: null, eventsAt: null, eventsErr: null, invites: [],
+  preparing: false, prepErr: null, open: null, drafts: {}, busy: {}, briefOpen: true, loOpen: false, logAll: false,
+  editId: null, edit: null, adding: false, toast: null, now: new Date()
+};
+let lang = 'en';
+const t = (k, v) => { const tbl = (S.settings && S.settings.strings) || STR[lang] || STR.en; let s = tbl[k] ?? STR.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const localISO = (d) => ymd(d) + 'T' + hm(d) + ':' + pad(d.getSeconds());
+const today = () => ymd(new Date());
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- Writes: one at a time per document ---------- */
+const queues = {};
+function write(path, obj) {
+  const q = (queues[path] || Promise.resolve()).then(() => Adapter.save(path, obj)).catch((e) => showToast(t('failed', { m: msg(e) })));
+  queues[path] = q; return q;
+}
+function msg(e) { return (e && (e.message || e.code)) || String(e); }
+function addLog(kind, title, detail) {
+  const items = [{ at: localISO(new Date()), kind, title, detail: detail || '' }, ...(S.log.items || [])].slice(0, 60);
+  S.log = { items }; write('rise/log', S.log);
+}
+function saveTasks() { write('rise/tasks', { items: S.tasks.items }); }
+function saveHabits() { write('rise/habits', { items: S.habits.items, checks: S.habits.checks }); }
+function saveBriefing() { if (S.briefing) write('rise/briefing', S.briefing); }
+
+/* ---------- Connector errors, per section ---------- */
+function connText(e, s) {
+  const c = e && e.code;
+  if (c === 'server_not_connected' || c === 'server_not_found' || c === 'selection_required') return t('connOff', { s });
+  if (c === 'needs_reauth') return t('connAuth', { s });
+  if (c === 'not_in_manifest' || c === 'blocked_by_policy' || c === 'approval_required' || c === 'not_granted') return t('connDenied', { s });
+  return t('connDown', { s });
+}
+
+/* ---------- Calendar ---------- */
+function evStart(e) { const s = e.start || {}; return s.dateTime || s.date || e.startTime || e.start_time || null; }
+function evEnd(e) { const s = e.end || {}; return s.dateTime || s.date || e.endTime || null; }
+function isAllDay(e) { return !!((e.start && e.start.date && !e.start.dateTime) || e.allDay); }
+function selfStatus(e) { const a = (e.attendees || []).find((x) => x.self); return a ? a.responseStatus : null; }
+async function loadEvents() {
+  if (!Adapter.mcp || !S.settings || !S.settings.connectors || !S.settings.connectors.calendar) { S.events = null; return; }
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0); d1.setDate(d1.getDate() + 7);
+  try {
+    const list = await Adapter.events(localISO(d0), localISO(d1));
+    const td = today();
+    S.events = list.filter((e) => { const s = evStart(e); return s && s.slice(0, 10) === td; }).map(normEvent);
+    S.invites = list.filter((e) => selfStatus(e) === 'needsAction').map(normEvent);
+    S.eventsAt = new Date(); S.eventsErr = null;
+  } catch (e) { S.eventsErr = connText(e, S.settings.connectors.calendar); }
+}
+function normEvent(e) {
+  const s = evStart(e), en = evEnd(e), all = isAllDay(e);
+  const org = e.organizer || {};
+  return { id: e.id || e.eventId || '', time: all ? '' : (s || '').slice(11, 16), end: all ? '' : (en || '').slice(11, 16), date: (s || '').slice(0, 10),
+    title: e.summary || e.title || '', where: e.location || '', invite: selfStatus(e) === 'needsAction', from: org.displayName || org.email || '' };
+}
+
+/* ---------- Briefing on open (fallback in B1) ---------- */
+async function prepareBriefing() {
+  if (S.preparing || !Adapter.sample) return;
+  S.preparing = true; S.prepErr = null; render();
+  const set = S.settings, content = set.briefing ? set.briefing.content : 'both';
+  try {
+    if (S.events === null) await loadEvents();
+    let mails = [];
+    if (content !== 'calendar' && set.connectors.gmail) {
+      try {
+        const th = await Adapter.threads('in:inbox newer_than:1d -category:promotions -category:social', 25);
+        mails = th.map((x, i) => { const m = (x.messages && x.messages[x.messages.length - 1]) || x; return { ref: 'm' + i, threadId: x.id, messageId: m.id, from: m.sender || m.from || '', subject: m.subject || x.subject || '', snippet: (m.snippet || x.snippet || '').slice(0, 300) }; });
+      } catch (e) { S.prepErr = connText(e, set.connectors.gmail); }
+    }
+    const evs = content === 'email' ? [] : (S.events || []);
+    const inv = content === 'email' ? [] : S.invites.slice(0, 3);
+    let out = { summary: '', items: [], leftOut: [] };
+    if (mails.length || evs.length || inv.length) {
+      const prompt = 'You prepare a morning briefing. Write every text in the language with code "' + lang + '". Plain text, no Markdown symbols.\n' +
+        'Pick at most 5 emails that need the person (a reply, a decision or a deadline). For each: ref, why (one short line, the reason it is on the list), tag ("reply" or "info"), and actions: a list of up to 2 of {"kind":"reply","text":"<a short, polite reply draft in the email\'s language>"} and {"kind":"task","text":"<a short task>"}; leave actions empty if nothing fits. ' +
+        'Every other email goes in leftOut with ref and why (one line). Never invent emails or events. ' +
+        'summary: one line about the day (events count, emails that need the person). If nothing needs the person, say so plainly.\n' +
+        'Return JSON {"summary":string,"items":[{"ref","why","tag","actions":[]}],"leftOut":[{"ref","why"}]}.\n' +
+        'Events today: ' + JSON.stringify(evs.map((e) => ({ time: e.time || 'all day', title: e.title }))) + '\n' +
+        'Emails: ' + JSON.stringify(mails.map(({ ref, from, subject, snippet }) => ({ ref, from, subject, snippet })));
+      out = await Adapter.askJson(prompt) || out;
+    }
+    const byRef = Object.fromEntries(mails.map((m) => [m.ref, m]));
+    const items = (out.items || []).filter((x) => byRef[x.ref]).slice(0, 5).map((x) => { const m = byRef[x.ref]; return { id: x.ref, kind: 'email', threadId: m.threadId, messageId: m.messageId, from: cleanFrom(m.from), subject: m.subject, why: x.why || '', tag: x.tag === 'reply' ? 'reply' : 'info', actions: (x.actions || []).filter((a) => a && (a.kind === 'reply' || a.kind === 'task')).slice(0, 2) }; });
+    inv.forEach((e, i) => items.push({ id: 'i' + i, kind: 'invite', eventId: e.id, from: e.from, subject: e.title + (e.date ? ', ' + fmtDay(e.date) + (e.time ? ' ' + e.time : '') : ''), why: '', tag: 'invite', actions: [{ kind: 'accept', text: '' }, { kind: 'decline', text: '' }] }));
+    const leftOut = (out.leftOut || []).filter((x) => byRef[x.ref]).map((x) => ({ from: cleanFrom(byRef[x.ref].from), subject: byRef[x.ref].subject, why: x.why || '' }));
+    S.briefing = { date: today(), preparedAt: localISO(new Date()), preparedBy: 'screen', summary: out.summary || '', events: evs, items, leftOut, done: {} };
+    saveBriefing();
+    addLog('read', t('lgRead'), t('lgReadD'));
+    addLog('read', t('lgBrief'), t('lgBriefD', { e: evs.length, m: items.length }));
+  } catch (e) { S.prepErr = t('failed', { m: msg(e) }); }
+  S.preparing = false; render();
+}
+function cleanFrom(f) { return String(f || '').replace(/\s*<[^>]*>\s*$/, '').replace(/^"|"$/g, '') || String(f || ''); }
+function fmtDay(d) { try { return new Date(d + 'T12:00:00').toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d; } }
+
+/* ---------- Briefing actions ---------- */
+async function confirmAction(item, kind) {
+  const key = item.id + '.' + kind;
+  const text = S.drafts[key] ?? (item.actions.find((a) => a.kind === kind) || {}).text ?? '';
+  S.busy[item.id] = true; render();
+  try {
+    if (kind === 'reply') { await Adapter.reply(item.messageId, text); addLog('sent', t('lgSent', { w: item.from }), item.subject); }
+    else if (kind === 'task') { addTasks([{ label: text }], true); }
+    else if (kind === 'accept' || kind === 'decline') { await Adapter.respond(item.eventId, kind === 'accept' ? 'accepted' : 'declined'); addLog('sent', t(kind === 'accept' ? 'lgAcc' : 'lgDec', { w: item.from }), item.subject); }
+    S.briefing.done = { ...(S.briefing.done || {}), [item.id]: kind }; S.open = null; saveBriefing();
+  } catch (e) { showToast(t('failed', { m: msg(e) })); }
+  S.busy[item.id] = false; render();
+}
+
+/* ---------- Tasks ---------- */
+function addTasks(list, quiet) {
+  const td = today();
+  const items = list.filter((x) => x && x.label).map((x) => ({ id: uid('t'), label: String(x.label).trim(), done: false, date: x.date || td, doneOn: null, at: x.at || null, rem: x.rem ?? null, eventId: null }));
+  if (!items.length) return [];
+  S.tasks.items = [...items, ...S.tasks.items]; saveTasks();
+  items.forEach((x) => addLog('add', t('lgTask'), x.label));
+  items.filter((x) => x.at && x.rem != null).forEach((x) => makeReminder(x));
+  if (!quiet) showToast(items.length === 1 ? t('added1') : t('addedN', { n: items.length }), () => { S.tasks.items = S.tasks.items.filter((y) => !items.includes(y)); saveTasks(); render(); });
+  render(); return items;
+}
+async function makeReminder(task) {
+  if (!Adapter.mcp || !S.settings.connectors.calendar || !task.at) return;
+  const st = new Date(task.date + 'T' + task.at + ':00'); const en = new Date(st.getTime() + 30 * 60000);
+  try {
+    if (task.eventId) { await Adapter.removeEvent(task.eventId).catch(() => {}); task.eventId = null; }
+    task.eventId = await Adapter.addReminder(task.label, localISO(st), localISO(en), task.rem || 0);
+    saveTasks(); addLog('add', t('lgRem'), task.label + ' · ' + task.at);
+  } catch (e) { showToast(t('failed', { m: msg(e) })); }
+}
+async function submitDraft(text) {
+  text = text.trim(); if (!text) return;
+  S.adding = true; render();
+  let list = null;
+  if (Adapter.sample) {
+    try {
+      const r = await Adapter.askJson('Turn this sentence into tasks. Today is ' + today() + ' (' + new Date().toLocaleDateString('en', { weekday: 'long' }) + '). Keep the person\'s language and words, one short task each, first letter capital. ' +
+        'If a time is given, set "at" as HH:MM (24h); if a reminder is asked, set "rem" in minutes before (0 = at start); if another day is named, set "date" as YYYY-MM-DD. ' +
+        'Return JSON {"tasks":[{"label":string,"at":string|null,"rem":number|null,"date":string|null}]}.\nSentence: ' + JSON.stringify(text));
+      list = r && Array.isArray(r.tasks) ? r.tasks : null;
+    } catch (e) { list = null; }
+  }
+  if (!list) list = text.split(/[,;\n]+/).map((x) => ({ label: x.trim().replace(/^./, (c) => c.toUpperCase()) }));
+  S.adding = false; addTasks(list);
+}
+
+/* ---------- Habits ---------- */
+function checked(day, id) { return (S.habits.checks[day] || []).includes(id); }
+function streak(id) {
+  const d = new Date(); if (!checked(ymd(d), id)) d.setDate(d.getDate() - 1);
+  let n = 0; while (checked(ymd(d), id)) { n++; d.setDate(d.getDate() - 1); } return n;
+}
+function toggleHabit(id) {
+  const td = today(); const cur = S.habits.checks[td] || [];
+  S.habits.checks = { ...S.habits.checks, [td]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
+  saveHabits(); render();
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(text, undo) {
+  S.toast = { text, undo }; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; paintToast(); }, 5000); paintToast();
+}
+function paintToast() {
+  const el = document.getElementById('toast');
+  el.className = S.toast ? 'toast g' : 'toast g off';
+  document.getElementById('toastText').textContent = S.toast ? S.toast.text : '';
+  const b = document.getElementById('toastUndo'); b.textContent = t('undo'); b.style.display = S.toast && S.toast.undo ? '' : 'none';
+}
+document.getElementById('toastUndo').onclick = () => { if (S.toast && S.toast.undo) S.toast.undo(); S.toast = null; paintToast(); };
+
+/* ---------- Tiny DOM helpers (all data goes in as text, never as markup) ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in attrs || {}) { const v = attrs[k]; if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k.startsWith('on')) el[k] = v; else if (k === 'html') el.innerHTML = v; else el.setAttribute(k, v === true ? '' : v); }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+const ICON = {
+  check: '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#0c100e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5"></path></svg>',
+  chev: '<svg class="cv" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"></path></svg>',
+  edit: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l2.5 2.5-7 7H3.5V10z"></path><path d="M9 4.5l2.5 2.5"></path></svg>',
+  ok: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8fe3b0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg>',
+  bell: '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1.2 1.5H2.8L4 11zM6.6 14h2.8"></path></svg>'
+};
+const ico = (k) => h('span', { html: ICON[k], style: 'display:contents' });
+// Formatted AI text: **bold**, "- " lists, "#" headings become bold lines. Never raw symbols, never markup from the data.
+function md(text) {
+  const box = h('div', { class: 'md' }); let ul = null;
+  String(text || '').split(/\n+/).forEach((line) => {
+    const li = line.match(/^\s*[-*•]\s+(.*)$/); const hd = line.match(/^\s*#+\s*(.*)$/);
+    const body = inline(li ? li[1] : hd ? hd[1] : line);
+    if (li) { if (!ul) { ul = h('ul'); box.append(ul); } ul.append(h('li', null, body)); return; }
+    ul = null; if (!line.trim()) return;
+    box.append(hd ? h('p', null, h('strong', null, body)) : h('p', null, body));
+  });
+  return box;
+}
+function inline(s) { return s.split(/(\*\*[^*]+\*\*)/g).map((p) => /^\*\*[^*]+\*\*$/.test(p) ? h('strong', null, p.slice(2, -2)) : p.replace(/[*_`]/g, '')); }
+
+/* ---------- Render ---------- */
+const app = document.getElementById('app');
+let entering = true; const seen = new Set();
+const IN = (d) => entering ? ' in ' + (d || '') : '';
+const fresh = (id) => { const n = !entering && !seen.has(id); seen.add(id); return n; };
+function render() {
+  S.now = new Date();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ['ar', 'he', 'fa', 'ur'].includes(lang) ? 'rtl' : 'ltr';
+  const draft = document.getElementById('draft'); draft.placeholder = t('inputPh'); draft.setAttribute('aria-label', t('inputPh'));
+  document.getElementById('addBtn').setAttribute('aria-label', t('addAria'));
+  document.getElementById('bar').style.display = S.settings ? '' : 'none';
+  const keep = document.activeElement && document.activeElement.id; const sel = keep && document.activeElement.selectionStart;
+  app.replaceChildren();
+  if (!S.ready) { app.append(h('div', { class: 'g card empty' + IN() }, h('span', { class: 'spin', 'aria-hidden': 'true', style: 'margin:0 auto' }))); return; }
+  if (!S.store) { app.append(h('div', { class: 'g card empty' + IN() }, h('h2', null, t('noStore')))); return; }
+  if (!S.settings) { app.append(h('div', { class: 'g card empty' + IN() }, h('h2', null, t('noData')), h('p', { class: 'mut' }, t('noDataHint')))); return; }
+  app.append(header(), ruler());
+  const order = (S.settings.order || ['briefing', 'agenda', 'tasks', 'habits']).filter((x) => x !== 'habits' || S.habits.items.length);
+  const blocks = { briefing: briefingCard, agenda: agendaCard, tasks: tasksCard, habits: habitsCard };
+  const parts = order.filter((k) => blocks[k]).map((k, i) => blocks[k]('d' + Math.min(5, i + 2)));
+  const left = h('div', { class: 'col' }, parts.slice(0, 2)); const right = h('div', { class: 'col' }, parts.slice(2), logCard());
+  app.append(h('div', { class: 'cols' }, left, right));
+  if (entering) setTimeout(() => { entering = false; }, 1600);
+  if (keep) { const el = document.getElementById(keep); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+}
+function header() {
+  const hr = S.now.getHours(); const greet = hr < 12 ? t('morning') : hr < 18 ? t('afternoon') : t('evening');
+  const date = S.now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+  const stamp = S.eventsAt || (S.briefing && S.briefing.date === today() && new Date(S.briefing.preparedAt));
+  const old = !!S.eventsErr;
+  return h('div', { class: 'hd' + IN() },
+    h('div', { style: 'display:flex;flex-direction:column;gap:2px' }, h('p', { class: 'mut', style: 'font-size:14px' }, date), h('h1', null, greet)),
+    stamp && !isNaN(stamp) ? h('div', { class: 'fresh' }, h('span', { class: old ? 'dot old' : 'dot', 'aria-hidden': 'true' }), old ? t('oldData', { t: hm(stamp) }) : t('updated', { t: hm(stamp) })) : null);
+}
+function ruler() {
+  const evs = S.events || (S.briefing && S.briefing.date === today() ? S.briefing.events : []) || [];
+  const mins = S.now.getHours() * 60 + S.now.getMinutes(); const from = 7 * 60, to = 22 * 60, n = 36, step = (to - from) / n;
+  const evIdx = new Set(evs.filter((e) => e.time).map((e) => { const [a, b] = e.time.split(':').map(Number); return Math.round((a * 60 + b - from) / step); }));
+  const nowIdx = Math.floor((mins - from) / step);
+  const ticks = h('div', { class: 'ticks', 'aria-hidden': 'true' }); for (let i = 0; i < n; i++) ticks.append(h('span', { class: 'tc' + (i === nowIdx ? ' now' : evIdx.has(i) ? ' ev' : i < nowIdx ? ' lit' : '') }));
+  const todays = S.tasks.items.filter((x) => x.date <= today() && (!x.done || x.doneOn === today()));
+  const done = todays.filter((x) => x.done).length;
+  return h('div', { class: 'g card rul' + IN('d1') },
+    h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:8px' },
+      h('div', { class: 'row', style: 'font-size:12px;color:rgba(255,255,255,.7)' }, h('span', null, '7:00'), h('span', null, '22:00')), ticks,
+      h('span', { style: 'font-size:12px;color:rgba(255,255,255,.7)' }, evs.length === 0 ? t('ev0') : evs.length === 1 ? t('ev1') : t('evN', { n: evs.length }))),
+    h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:2px' }, h('span', { class: 'big' }, String(done), h('span', null, '/' + todays.length)), h('span', { style: 'font-size:12px;color:rgba(255,255,255,.7)' }, t('tasksDone'))));
+}
+function briefingCard(d) {
+  const b = S.briefing && S.briefing.date === today() ? S.briefing : null;
+  const items = b ? b.items || [] : []; const waiting = items.filter((x) => !(b.done || {})[x.id] && x.actions && x.actions.length).length;
+  const time = b ? (b.preparedAt || '').slice(11, 16) : '';
+  const sub = b ? time + ' · ' + (b.preparedBy === 'task' ? t('byTask') : t('byScreen')) + ' · ' + (items.length === 0 ? t('nothingWaiting') : waiting ? t('waitN', { n: waiting }) : t('allHandled')) : S.preparing ? t('preparing') : '';
+  const body = h('div', { class: 'inner' });
+  if (S.preparing) body.append(h('p', { class: 'mut', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('preparing')));
+  else if (!b) body.append(h('p', { class: 'mut' }, t('noBriefing')), Adapter.sample ? h('div', null, h('button', { class: 'ab', type: 'button', onclick: prepareBriefing }, t('prepareNow'))) : null);
+  if (S.prepErr) body.append(h('p', { class: 'warn' }, S.prepErr));
+  if (b) {
+    if (b.summary) body.append(h('div', { style: 'font-size:16px;line-height:1.4;padding:0 4px' }, md(b.summary)));
+    items.forEach((it) => body.append(briefItem(it, b)));
+    const lo = b.leftOut || [];
+    if (lo.length) body.append(h('div', { style: 'display:flex;flex-direction:column;padding:0 4px' },
+      h('div', { class: 'row' }, h('p', { class: 'mut' }, lo.length === 1 ? t('left1') : t('leftN', { n: lo.length })), h('button', { class: 'lnk', type: 'button', 'aria-expanded': String(S.loOpen), onclick: () => { S.loOpen = !S.loOpen; render(); } }, S.loOpen ? t('hide') : t('showThem'))),
+      h('div', { class: S.loOpen ? 'sw' : 'sw off' }, h('div', null, lo.map((x) => h('div', { class: 'lo' }, h('span', { class: 'mut' }, x.from), h('span', { style: 'font-size:15px;line-height:1.35' }, x.subject), h('span', { class: 'mut2' }, x.why))), h('p', { class: 'mut2', style: 'padding:6px 0' }, t('leftNote'))))));
+    if (b.preparedBy === 'screen' && S.settings.task && S.settings.task.created) body.append(h('p', { class: 'mut2', style: 'padding:0 4px' }, t('taskMissing')));
+  }
+  return h('section', { class: 'g card' + IN(d) + (S.briefOpen ? '' : ' cl'), style: 'padding:16px' },
+    h('div', { class: 'row', style: 'padding-left:4px' }, h('div', { style: 'display:flex;flex-direction:column;gap:2px' }, h('h2', null, t('briefing')), sub ? h('p', { class: 'mut' }, sub) : null),
+      h('button', { class: 'icb', type: 'button', 'aria-label': t('briefing'), 'aria-expanded': String(S.briefOpen), onclick: () => { S.briefOpen = !S.briefOpen; render(); } }, ico('chev'))),
+    h('div', { class: S.briefOpen ? 'sw' : 'sw off' }, h('div', null, body)));
+}
+function briefItem(it, b) {
+  const doneKind = (b.done || {})[it.id]; const openKind = S.open && S.open.id === it.id ? S.open.kind : null;
+  const labels = { reply: t('reply'), task: t('makeTask'), accept: t('accept'), decline: t('decline') };
+  const doneL = { reply: t('doneReply'), task: t('doneTask'), accept: t('doneAccept'), decline: t('doneDecline') };
+  const conf = { reply: t('sendReply'), task: t('addTask'), accept: t('sendAnswer'), decline: t('sendAnswer') };
+  const el = h('article', { class: fresh('b' + it.id) ? 'item nw' : 'item' },
+    h('div', { style: 'display:flex;flex-direction:column;gap:3px' },
+      h('div', { class: 'row', style: 'align-items:baseline' }, h('p', { class: 'mut' }, it.from), it.tag !== 'info' && !doneKind ? h('span', { class: 'tag' }, it.tag === 'invite' ? t('accept') + ' / ' + t('decline') : t('reply')) : null),
+      h('h3', null, it.subject), it.why ? h('div', { class: 'mut', style: 'line-height:1.4' }, md(it.why)) : null));
+  if (doneKind) { el.append(h('p', { class: 'ok' }, ico('ok'), doneL[doneKind])); return el; }
+  if (it.actions && it.actions.length) el.append(h('div', { class: 'acts' }, it.actions.map((a) => h('button', { class: openKind === a.kind ? 'ab on' : 'ab', type: 'button', onclick: () => { S.open = openKind === a.kind ? null : { id: it.id, kind: a.kind }; render(); } }, labels[a.kind]))));
+  if (openKind) {
+    const key = it.id + '.' + openKind; const a = it.actions.find((x) => x.kind === openKind) || {};
+    const panel = h('div', { style: 'display:flex;flex-direction:column;gap:10px;animation:open .45s cubic-bezier(.2,.7,.2,1) both' });
+    if (openKind === 'reply' || openKind === 'task') panel.append(h('textarea', { class: 'ta', id: 'ta-' + it.id, rows: openKind === 'reply' ? 5 : 2, 'aria-label': conf[openKind], oninput: (e) => { S.drafts[key] = e.target.value; } }, S.drafts[key] ?? a.text ?? ''));
+    panel.append(h('p', { class: 'mut2' }, openKind === 'task' ? t('noteTask') : t('noteEdit')),
+      h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'pri', type: 'button', disabled: S.busy[it.id], onclick: () => confirmAction(it, openKind) }, S.busy[it.id] ? t('sending') : conf[openKind]), h('button', { class: 'sec', type: 'button', onclick: () => { S.open = null; render(); } }, t('notNow'))));
+    el.append(panel);
+  }
+  return el;
+}
+function agendaCard(d) {
+  const evs = S.events || (S.briefing && S.briefing.date === today() ? S.briefing.events : null);
+  const c = h('section', { class: 'g card' + IN(d) }, h('h2', null, t('agenda')));
+  if (S.eventsErr) c.append(h('p', { class: 'warn' }, S.eventsErr));
+  if (!evs) { if (!S.eventsErr && S.settings.connectors.calendar) c.append(h('span', { class: 'spin', 'aria-hidden': 'true' })); else if (!S.settings.connectors.calendar) c.append(h('p', { class: 'mut' }, t('connOff', { s: 'Google Calendar' }))); return c; }
+  if (!evs.length) { c.append(h('p', { class: 'mut', style: 'font-size:15px' }, t('noEvents'))); return c; }
+  const mins = S.now.getHours() * 60 + S.now.getMinutes(); let nextMarked = false;
+  evs.slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach((e) => {
+    let note = e.where; let next = false;
+    if (e.time) { const [a, b] = e.time.split(':').map(Number); const st = a * 60 + b; const [x, y] = (e.end || e.time).split(':').map(Number); const en = x * 60 + y;
+      if (st <= mins && mins < en) { note = t('now') + (e.where ? ' · ' + e.where : ''); next = true; }
+      else if (st > mins && !nextMarked) { nextMarked = true; next = true; if (st - mins <= 60) note = (e.where ? e.where + ' · ' : '') + t('inMin', { n: st - mins }); } }
+    c.append(h('div', { class: 'ev' }, h('p', { class: next ? 'evt next' : 'evt' }, e.time || t('allDay')), h('div', { style: 'flex:1;display:flex;flex-direction:column;gap:2px' }, h('p', { style: 'font-size:16px;font-weight:400' }, e.title), note ? h('p', { class: 'mut' }, note) : null)));
+  });
+  return c;
+}
+function remLabel(at, rem) { const [a, b] = at.split(':').map(Number); const m = ((a * 60 + b - rem) % 1440 + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+function tasksCard(d) {
+  const td = today();
+  const list = S.tasks.items.filter((x) => x.date <= td && (!x.done || x.doneOn === td));
+  const c = h('section', { class: 'g card' + IN(d), style: 'gap:6px;padding-bottom:12px' }, h('h2', { style: 'margin-bottom:4px' }, t('tasks')));
+  if (S.adding) c.append(h('p', { class: 'mut', style: 'display:flex;gap:10px;align-items:center' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('reading')));
+  if (!list.length && !S.adding) c.append(h('p', { class: 'mut' }, t('noTasks')));
+  list.forEach((x) => {
+    const ed = S.editId === x.id;
+    const row = h('div', { class: fresh('t' + x.id) ? 'trow nw' : 'trow' },
+      h('button', { class: x.done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(x.done), onclick: () => { x.done = !x.done; x.doneOn = x.done ? td : null; saveTasks(); render(); } },
+        h('span', { class: 'cb', html: ICON.check }),
+        h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, h('span', { class: 'tt' }, x.label),
+          x.at ? h('span', { class: 'sub' }, h('span', null, (x.date === td ? t('today') : fmtDay(x.date)) + ' ' + x.at), x.rem != null ? h('span', { style: 'display:flex;align-items:center;gap:5px' }, ico('bell'), t('remShow', { t: remLabel(x.at, x.rem) })) : null) : null)),
+      h('button', { class: ed ? 'eb on' : 'eb', type: 'button', 'aria-label': t('editTask'), 'aria-expanded': String(ed), onclick: () => { S.editId = ed ? null : x.id; S.edit = ed ? null : { label: x.label, at: x.at || '', rem: x.rem == null ? '' : String(x.rem) }; render(); } }, ico('edit')));
+    c.append(row);
+    if (ed) c.append(editor(x));
+  });
+  return c;
+}
+function editor(x) {
+  const e = S.edit;
+  const save = () => { const changed = (e.at || null) !== x.at || (e.rem === '' ? null : Number(e.rem)) !== x.rem; x.label = e.label.trim() || x.label; x.at = e.at || null; x.rem = x.at && e.rem !== '' ? Number(e.rem) : null; S.editId = null; saveTasks(); if (changed && x.at && x.rem != null) makeReminder(x); render(); };
+  const rems = [['', t('remNone')], ['0', t('remAt')], ['10', t('rem10')], ['30', t('rem30')], ['60', t('rem60')]];
+  return h('div', { class: 'ed', style: 'animation:open .45s cubic-bezier(.2,.7,.2,1) both' },
+    h('input', { class: 'ei', id: 'ed-label', 'aria-label': t('taskText'), value: e.label, oninput: (ev) => { e.label = ev.target.value; }, onkeydown: (ev) => { if (ev.key === 'Enter') save(); if (ev.key === 'Escape') { S.editId = null; render(); } } }),
+    h('label', { class: 'row mut' }, t('starts'), h('input', { class: 'ei tm', type: 'time', value: e.at, onchange: (ev) => { e.at = ev.target.value; render(); } })),
+    e.at ? h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('span', { class: 'mut' }, t('reminder')), h('div', { class: 'chips' }, rems.map(([v, l]) => h('button', { class: e.rem === v ? 'ch on' : 'ch', type: 'button', 'aria-pressed': String(e.rem === v), onclick: () => { e.rem = v; render(); } }, l))), S.settings.connectors.calendar ? null : h('p', { class: 'mut2' }, t('needsCal'))) : null,
+    h('div', { style: 'display:flex;gap:8px' }, h('button', { class: 'pri', type: 'button', style: 'height:44px', onclick: save }, t('save')),
+      h('button', { class: 'del', type: 'button', onclick: () => { if (x.eventId) Adapter.removeEvent(x.eventId).catch(() => {}); const keep = S.tasks.items; S.tasks.items = keep.filter((y) => y !== x); S.editId = null; saveTasks(); addLog('add', t('lgDel'), x.label); showToast(t('lgDel'), () => { S.tasks.items = keep; saveTasks(); render(); }); render(); } }, t('delete'))));
+}
+function habitsCard(d) {
+  const td = today(); const hs = S.habits.items; const k = hs.filter((x) => checked(td, x.id)).length;
+  const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const days = [...Array(7)].map((_, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); return ymd(x); });
+  const c = h('section', { class: 'g card' + IN(d), style: 'gap:6px;padding-bottom:14px' }, h('div', { class: 'row', style: 'align-items:baseline;margin-bottom:4px' }, h('h2', null, t('habits')), h('p', { class: 'mut' }, t('habSum', { k, n: hs.length }))));
+  hs.forEach((x) => {
+    const done = checked(td, x.id); const n = streak(x.id); const hit = days.filter((dd) => checked(dd, x.id)).length;
+    c.append(h('button', { class: done ? 'tk dn' : 'tk', type: 'button', 'aria-pressed': String(done), onclick: () => toggleHabit(x.id) },
+      h('span', { class: 'cb', html: ICON.check }),
+      h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:3px' }, h('span', { class: 'tt' }, x.label), h('span', { class: n >= 2 ? 'hs' : 'hs z' }, n >= 2 ? t('streak', { n }) : done ? t('doneToday') : t('notYet'))),
+      h('span', { class: 'wk', role: 'img', 'aria-label': t('week', { k: hit }) }, days.map((dd) => h('span', { class: 'wd' + (dd > td ? ' f' : checked(dd, x.id) ? ' y' : '') + (dd === td ? ' t' : '') })))));
+  });
+  c.append(h('p', { class: 'mut2', style: 'margin-top:4px' }, t('habHint')));
+  return c;
+}
+function logCard() {
+  const items = S.log.items || []; const shown = S.logAll ? items : items.slice(0, 3);
+  const c = h('section', { class: 'g card' + IN('d5'), style: 'gap:4px;padding-bottom:12px' }, h('div', { class: 'row', style: 'align-items:baseline;margin-bottom:6px' }, h('h2', null, t('log')), items.length ? h('p', { class: 'mut' }, t('logCount', { n: items.length })) : null));
+  if (!items.length) c.append(h('p', { class: 'mut' }, t('logEmpty')));
+  c.append(h('ol', { class: 'lgl' }, shown.map((e) => h('li', { class: 'lg' }, h('span', { class: 'lt' }, (e.at || '').slice(0, 10) === today() ? (e.at || '').slice(11, 16) : fmtDay((e.at || '').slice(0, 10))), h('span', { class: 'ld ' + (e.kind || 'read'), 'aria-hidden': 'true' }),
+    h('span', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, h('span', { style: 'font-size:15px;font-weight:400;line-height:1.3' }, e.title), e.detail ? h('span', { class: 'mut', style: 'line-height:1.4' }, e.detail) : null)))));
+  if (items.length > 3) c.append(h('button', { class: 'lnk', type: 'button', 'aria-expanded': String(S.logAll), onclick: () => { S.logAll = !S.logAll; render(); } }, S.logAll ? t('showLess') : t('showAll', { n: items.length })));
+  c.append(h('p', { class: 'mut2' }, t('logNote')));
+  return c;
+}
+
+/* ---------- Input bar ---------- */
+document.getElementById('bar').onsubmit = (e) => { e.preventDefault(); const el = document.getElementById('draft'); const v = el.value; el.value = ''; submitDraft(v); };
+
+/* ---------- Start ---------- */
+(async function start() {
+  render();
+  const caps = await Adapter.init();
+  if (!caps.data) { S.ready = true; S.store = false; render(); return; }
+  let first = true; let loaded = 0;
+  const done = () => { if (++loaded === 5 && first) { first = false; S.ready = true; afterLoad(); } render(); };
+  const timer = setTimeout(() => { if (first) { first = false; S.ready = true; render(); } }, 10000);
+  Adapter.watch('rise/settings', (v) => { S.settings = v; lang = (v && v.language) || 'en'; done(); }, () => done());
+  Adapter.watch('rise/tasks', (v) => { S.tasks = v && Array.isArray(v.items) ? { items: v.items.map((x) => ({ ...x })) } : { items: [] }; done(); }, () => done());
+  Adapter.watch('rise/habits', (v) => { S.habits = v ? { items: v.items || [], checks: v.checks || {} } : { items: [], checks: {} }; done(); }, () => done());
+  Adapter.watch('rise/briefing', (v) => { S.briefing = v; done(); }, () => done());
+  Adapter.watch('rise/log', (v) => { S.log = v && Array.isArray(v.items) ? v : { items: [] }; done(); }, () => done());
+  async function afterLoad() {
+    clearTimeout(timer);
+    if (!S.settings) return;
+    await loadEvents(); render();
+    const b = S.briefing; const due = S.settings.briefing && S.settings.briefing.time ? S.settings.briefing.time : '07:00';
+    if ((!b || b.date !== today()) && hm(new Date()) >= due) prepareBriefing();
+  }
+  setInterval(() => { if (S.ready && S.settings && !document.hidden) { loadEvents().then(render); } }, 5 * 60000);
+})();
+</script>
+</body>
+</html>
+<!-- RISE-TEMPLATE-END -->
